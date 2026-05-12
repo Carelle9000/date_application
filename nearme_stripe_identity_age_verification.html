@@ -1,0 +1,1432 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; frame-ancestors 'none'; form-action 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; script-src 'self' 'unsafe-inline' https://js.stripe.com; frame-src 'self' https://js.stripe.com https://hooks.stripe.com https://verify.stripe.com; connect-src 'self' https://api.stripe.com https://checkout.stripe.com https://verify.stripe.com; upgrade-insecure-requests"/>
+<meta name="referrer" content="strict-origin-when-cross-origin"/>
+<meta http-equiv="Permissions-Policy" content="geolocation=(), camera=(self &quot;https://js.stripe.com&quot; &quot;https://verify.stripe.com&quot;), microphone=(), payment=(self &quot;https://js.stripe.com&quot;), usb=()"/>
+<title>NearMe — Global Hyperlocal Dating</title>
+<script src="https://js.stripe.com/v3/" defer></script>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;}
+:root{
+  --rose:#FF6B8A;--rose-dark:#D94F6C;--rose-light:#FFE4EA;
+  --navy:#1A1A2E;--navy3:#0F3460;
+  --mint:#2ECC71;--bg:#F9F4F6;--card:#FFF;
+  --text:#1A1A2E;--muted:#8A8A9A;--border:#ECEAF0;
+  --gold:#F4A261;--gold-light:#FEF3E2;
+}
+body{font-family:'DM Sans',sans-serif;background:#E8E0EC;color:var(--text);min-height:100vh;display:flex;justify-content:center;align-items:center;padding:24px 12px;}
+.phone{width:390px;min-height:780px;background:var(--card);border-radius:40px;overflow:hidden;box-shadow:0 40px 100px rgba(0,0,0,0.25);position:relative;display:flex;flex-direction:column;}
+.screen{display:none;flex-direction:column;flex:1;overflow:hidden;}
+.screen.active{display:flex;}
+.btn{background:var(--rose);color:#fff;border:none;border-radius:16px;padding:15px;font-family:'DM Sans',sans-serif;font-size:15px;font-weight:600;cursor:pointer;transition:all .2s;width:100%;}
+.btn:hover{background:var(--rose-dark);transform:translateY(-1px);}
+.btn.outline{background:transparent;border:2px solid rgba(255,255,255,0.4);color:#fff;}
+.btn.outline:hover{background:rgba(255,255,255,0.1);}
+.btn.ghost{background:transparent;border:1.5px solid var(--border);color:var(--muted);}
+.btn-secondary{background:var(--bg);color:var(--text);border:none;border-radius:16px;padding:13px;font-family:'DM Sans',sans-serif;font-size:14px;font-weight:500;cursor:pointer;width:100%;margin-top:10px;}
+.form-label{font-size:11px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;margin-bottom:5px;}
+.form-input{width:100%;padding:13px 15px;border:2px solid var(--border);border-radius:14px;font-family:'DM Sans',sans-serif;font-size:15px;outline:none;transition:border .2s;color:var(--text);background:#fff;}
+.form-input:focus{border-color:var(--rose);}
+.form-group{margin-bottom:14px;}
+.nav-icon-btn{width:38px;height:38px;border:none;background:rgba(255,255,255,0.15);border-radius:11px;cursor:pointer;font-size:17px;display:flex;align-items:center;justify-content:center;color:#fff;}
+.tab-bar{display:flex;border-top:1px solid var(--border);background:#fff;flex-shrink:0;}
+.tab-item{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:9px 0;cursor:pointer;gap:3px;border:none;background:none;}
+.tab-item span{font-size:19px;}
+.tab-item label{font-size:10px;color:var(--muted);cursor:pointer;font-weight:500;}
+.tab-item.active label{color:var(--rose);}
+
+/* ===== LANGUAGE/COUNTRY SELECT ===== */
+#langselect{background:linear-gradient(160deg,var(--navy) 0%,var(--navy3) 55%,#53217A 100%);overflow-y:auto;}
+.lang-header{padding:40px 24px 24px;text-align:center;}
+.lang-globe{font-size:56px;margin-bottom:16px;}
+.lang-title{font-family:'Playfair Display',serif;font-size:30px;color:#fff;font-weight:700;margin-bottom:6px;}
+.lang-sub{font-size:14px;color:rgba(255,255,255,0.65);line-height:1.6;}
+.lang-section{padding:0 20px 8px;}
+.lang-section-title{font-size:11px;font-weight:700;color:rgba(255,255,255,0.4);text-transform:uppercase;letter-spacing:1px;margin-bottom:10px;padding:0 4px;}
+.lang-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:20px;}
+.lang-card{background:rgba(255,255,255,0.08);border:1.5px solid rgba(255,255,255,0.12);border-radius:16px;padding:14px 12px;cursor:pointer;transition:all .2s;display:flex;align-items:center;gap:10px;}
+.lang-card:hover,.lang-card.selected{background:rgba(255,107,138,0.25);border-color:var(--rose);}
+.lang-flag{font-size:24px;flex-shrink:0;}
+.lang-info{display:flex;flex-direction:column;}
+.lang-name{font-size:13px;font-weight:600;color:#fff;}
+.lang-native{font-size:11px;color:rgba(255,255,255,0.5);}
+.lang-check{margin-left:auto;font-size:14px;color:var(--rose);display:none;}
+.lang-card.selected .lang-check{display:block;}
+.country-scroll{padding:0 20px 24px;}
+.country-search{width:100%;padding:11px 15px;border:1.5px solid rgba(255,255,255,0.15);border-radius:14px;background:rgba(255,255,255,0.08);color:#fff;font-family:'DM Sans',sans-serif;font-size:14px;outline:none;margin-bottom:12px;}
+.country-search::placeholder{color:rgba(255,255,255,0.35);}
+.country-list{display:flex;flex-direction:column;gap:6px;max-height:280px;overflow-y:auto;}
+.country-list::-webkit-scrollbar{width:3px;}
+.country-list::-webkit-scrollbar-thumb{background:rgba(255,255,255,0.2);border-radius:2px;}
+.country-item{display:flex;align-items:center;gap:12px;padding:11px 14px;border-radius:14px;cursor:pointer;transition:all .15s;border:1.5px solid transparent;}
+.country-item:hover,.country-item.selected{background:rgba(255,107,138,0.2);border-color:var(--rose);}
+.country-flag{font-size:20px;}
+.country-name{font-size:14px;color:#fff;font-weight:500;flex:1;}
+.country-currency{font-size:12px;color:rgba(255,255,255,0.45);}
+.country-check{font-size:13px;color:var(--rose);display:none;}
+.country-item.selected .country-check{display:block;}
+.lang-continue{padding:0 20px 32px;}
+
+/* ===== SPLASH ===== */
+#splash{background:linear-gradient(160deg,var(--navy) 0%,var(--navy3) 60%,#53217A 100%);align-items:center;justify-content:center;gap:24px;}
+.logo-icon{width:88px;height:88px;background:var(--rose);border-radius:28px;display:flex;align-items:center;justify-content:center;margin:0 auto 14px;font-size:38px;box-shadow:0 8px 32px rgba(255,107,138,0.5);}
+.logo-text{font-family:'Playfair Display',serif;font-size:36px;color:#fff;font-weight:700;letter-spacing:-1px;text-align:center;}
+.logo-sub{color:rgba(255,255,255,0.55);font-size:13px;margin-top:3px;text-align:center;}
+.splash-locale{display:flex;align-items:center;gap:6px;background:rgba(255,255,255,0.1);border:1px solid rgba(255,255,255,0.2);border-radius:20px;padding:7px 14px;cursor:pointer;margin-top:-8px;}
+.splash-locale span{font-size:14px;color:rgba(255,255,255,0.8);font-size:13px;}
+.splash-tagline{color:rgba(255,255,255,0.8);font-size:15px;text-align:center;line-height:1.7;padding:0 36px;}
+.splash-btns{width:100%;padding:0 28px;display:flex;flex-direction:column;gap:10px;}
+
+/* ===== PAYWALL ===== */
+#paywall{background:#fff;overflow-y:auto;}
+.paywall-hero{background:linear-gradient(160deg,var(--navy) 0%,#53217A 100%);padding:32px 22px 26px;text-align:center;flex-shrink:0;}
+.trial-badge{display:inline-flex;align-items:center;gap:6px;background:var(--gold);color:var(--navy);font-size:12px;font-weight:700;padding:5px 13px;border-radius:20px;margin-bottom:12px;}
+.paywall-title{font-family:'Playfair Display',serif;font-size:24px;color:#fff;font-weight:700;line-height:1.25;margin-bottom:6px;}
+.paywall-sub{font-size:13px;color:rgba(255,255,255,0.7);line-height:1.6;}
+.plan-cards{display:flex;gap:8px;padding:16px 16px 0;}
+.plan-card{flex:1;border:2px solid var(--border);border-radius:18px;padding:13px 8px;cursor:pointer;transition:all .2s;text-align:center;position:relative;}
+.plan-card.selected{border-color:var(--rose);background:var(--rose-light);}
+.popular-tag{position:absolute;top:-10px;left:50%;transform:translateX(-50%);background:var(--navy);color:#fff;font-size:9px;font-weight:700;padding:3px 9px;border-radius:10px;white-space:nowrap;}
+.plan-price{font-family:'Playfair Display',serif;font-size:19px;font-weight:700;}
+.plan-period{font-size:10px;color:var(--muted);margin-top:1px;}
+.plan-name{font-size:10px;font-weight:600;color:var(--muted);margin-top:4px;text-transform:uppercase;letter-spacing:.5px;}
+.plan-save{font-size:10px;font-weight:600;color:var(--mint);margin-top:3px;}
+.features-list{padding:14px 16px 0;}
+.feature-item{display:flex;align-items:center;gap:11px;padding:8px 0;border-bottom:1px solid var(--border);}
+.feature-item:last-child{border:none;}
+.feature-icon{width:30px;height:30px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:15px;flex-shrink:0;}
+.feature-icon.rose{background:var(--rose-light);}
+.feature-icon.gold{background:var(--gold-light);}
+.feature-icon.navy{background:#E8EAF6;}
+.feature-text strong{font-size:13px;font-weight:600;display:block;}
+.feature-text span{font-size:11px;color:var(--muted);}
+.trial-info-box{margin:14px 16px;background:var(--gold-light);border:1.5px solid var(--gold);border-radius:14px;padding:13px;}
+.trial-info-box p{font-size:12px;color:#633806;line-height:1.6;}
+.trial-info-box strong{display:block;font-size:13px;color:#412402;margin-bottom:3px;}
+.paywall-cta{padding:0 16px 20px;}
+.small-print{font-size:10px;color:var(--muted);text-align:center;margin-top:8px;line-height:1.6;}
+
+/* ===== CARD ENTRY ===== */
+#cardentry{background:#fff;overflow-y:auto;}
+.card-entry-header{background:var(--navy);padding:16px 18px;flex-shrink:0;}
+.back-btn{background:none;border:none;color:rgba(255,255,255,0.7);font-size:21px;cursor:pointer;}
+.secure-badge{display:inline-flex;align-items:center;gap:5px;background:rgba(255,255,255,0.1);border-radius:20px;padding:5px 11px;font-size:11px;color:rgba(255,255,255,0.75);}
+.card-visual{margin:18px;background:linear-gradient(135deg,var(--navy3),#53217A);border-radius:18px;padding:20px;color:#fff;}
+.card-visual-num{font-size:16px;font-weight:600;letter-spacing:4px;margin:14px 0 16px;font-family:monospace;}
+.chip-icon{width:34px;height:24px;background:var(--gold);border-radius:5px;opacity:.9;}
+.card-form{padding:0 18px 20px;}
+.card-row{display:flex;gap:10px;}
+.card-row .form-group{flex:1;}
+.card-icon-badges{display:flex;gap:5px;margin-bottom:12px;}
+.cib{background:var(--bg);border:1px solid var(--border);border-radius:7px;padding:3px 7px;font-size:11px;font-weight:600;color:var(--muted);}
+.trial-summary{background:var(--gold-light);border:1.5px solid var(--gold);border-radius:14px;padding:13px;margin-bottom:14px;}
+.trial-summary-title{font-size:12px;font-weight:700;color:#412402;margin-bottom:8px;}
+.trial-row{display:flex;justify-content:space-between;padding:3px 0;}
+.trial-row-label{font-size:12px;color:#633806;}
+.trial-row-value{font-size:12px;font-weight:600;color:#412402;}
+.trial-row.total{border-top:1px solid var(--gold);margin-top:6px;padding-top:8px;}
+.trial-row.total .trial-row-value{font-size:14px;color:var(--rose-dark);}
+
+
+/* ===== AGE VERIFICATION / STRIPE IDENTITY ===== */
+#ageverify{background:#fff;overflow-y:auto;}
+.verify-hero{background:linear-gradient(160deg,var(--navy) 0%,#53217A 100%);padding:30px 22px 24px;text-align:center;flex-shrink:0;}
+.verify-icon{width:76px;height:76px;background:rgba(255,255,255,0.12);border:1.5px solid rgba(255,255,255,0.2);border-radius:24px;display:flex;align-items:center;justify-content:center;font-size:34px;margin:0 auto 14px;}
+.verify-title{font-family:'Playfair Display',serif;font-size:25px;color:#fff;font-weight:700;margin-bottom:6px;}
+.verify-sub{font-size:13px;color:rgba(255,255,255,0.72);line-height:1.65;}
+.verify-body{padding:18px;}
+.verify-box{background:var(--bg);border:1.5px solid var(--border);border-radius:18px;padding:14px;margin-bottom:14px;}
+.verify-box strong{font-size:13px;display:block;margin-bottom:5px;}
+.verify-box p{font-size:12px;color:var(--muted);line-height:1.65;}
+.verify-status{display:flex;align-items:center;gap:10px;background:#FEF3E2;border:1.5px solid var(--gold);border-radius:16px;padding:13px;margin-bottom:14px;}
+.verify-status.ok{background:#E8F8EF;border-color:var(--mint);}
+.verify-status.fail{background:#FCEBEB;border-color:#F09595;}
+.verify-status-icon{font-size:22px;}
+.verify-status-title{font-size:13px;font-weight:700;}
+.verify-status-sub{font-size:11px;color:var(--muted);line-height:1.5;margin-top:1px;}
+.verify-note{font-size:10px;color:var(--muted);text-align:center;line-height:1.7;margin-top:10px;}
+.verify-demo-row{display:flex;gap:8px;margin-top:10px;}
+.verify-demo-row .btn-secondary{margin-top:0;font-size:12px;padding:10px;}
+
+/* ===== TRIAL SUCCESS ===== */
+#trialsuccess{background:#fff;}
+.success-anim{width:96px;height:96px;border-radius:50%;background:linear-gradient(135deg,var(--rose-light),var(--gold-light));display:flex;align-items:center;justify-content:center;font-size:42px;margin:0 auto 18px;animation:pop .5s ease;}
+@keyframes pop{0%{transform:scale(0.5);opacity:0;}80%{transform:scale(1.1);}100%{transform:scale(1);opacity:1;}}
+.timeline{width:100%;background:var(--bg);border-radius:18px;padding:16px;margin-bottom:18px;text-align:left;}
+.timeline-item{display:flex;gap:12px;align-items:flex-start;padding:7px 0;position:relative;}
+.timeline-item:not(:last-child)::after{content:'';position:absolute;left:14px;top:34px;bottom:-7px;width:2px;background:var(--border);}
+.timeline-dot{width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:13px;flex-shrink:0;}
+.timeline-dot.active{background:var(--mint);color:#fff;}
+.timeline-dot.upcoming{background:var(--border);color:var(--muted);}
+.timeline-dot.warn{background:var(--gold-light);}
+.timeline-info strong{font-size:13px;font-weight:600;display:block;}
+.timeline-info span{font-size:11px;color:var(--muted);}
+
+/* ===== DISCOVER ===== */
+#discover{background:var(--bg);position:relative;}
+.trial-banner{background:linear-gradient(90deg,var(--gold-light),#FEF9F0);border-bottom:1.5px solid var(--gold);padding:8px 14px;display:flex;align-items:center;justify-content:space-between;flex-shrink:0;cursor:pointer;}
+.trial-banner-text{font-size:11px;font-weight:600;color:#633806;}
+.trial-banner-days{font-size:11px;color:#854F0B;font-weight:700;}
+.card-stack{flex:1;padding:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;position:relative;}
+.profile-card{width:100%;max-width:340px;background:#fff;border-radius:26px;overflow:hidden;box-shadow:0 8px 32px rgba(0,0,0,0.1);position:relative;}
+.profile-card.back-card{position:absolute;transform:scale(0.95) translateY(12px);z-index:0;top:0;left:50%;margin-left:-170px;}
+.profile-card.front-card{z-index:1;position:relative;}
+.card-avatar{width:100%;height:280px;display:flex;align-items:center;justify-content:center;font-size:76px;}
+.card-gradient{position:absolute;bottom:0;left:0;right:0;height:190px;background:linear-gradient(transparent,rgba(0,0,0,0.82));}
+.card-info{position:absolute;bottom:0;left:0;right:0;padding:16px;}
+.card-name{font-family:'Playfair Display',serif;font-size:22px;color:#fff;font-weight:700;}
+.card-meta{font-size:12px;color:rgba(255,255,255,0.8);display:flex;align-items:center;gap:6px;margin-top:3px;}
+.card-tags{display:flex;gap:5px;flex-wrap:wrap;margin-top:7px;}
+.card-tag{background:rgba(255,255,255,0.2);color:#fff;font-size:10px;padding:3px 9px;border-radius:20px;}
+.match-badge{position:absolute;top:12px;right:12px;background:var(--rose);color:#fff;font-size:10px;font-weight:600;padding:5px 10px;border-radius:20px;}
+.action-row{display:flex;justify-content:center;gap:14px;padding:12px 20px;flex-shrink:0;}
+.action-btn{width:58px;height:58px;border-radius:50%;border:none;cursor:pointer;font-size:21px;display:flex;align-items:center;justify-content:center;transition:all .2s;}
+.action-btn:hover{transform:scale(1.1);}
+.action-btn.nope{background:#fff;box-shadow:0 4px 16px rgba(0,0,0,0.1);}
+.action-btn.super{background:#fff;box-shadow:0 4px 16px rgba(0,0,0,0.1);}
+.action-btn.like{background:var(--rose);box-shadow:0 4px 16px rgba(255,107,138,0.4);}
+
+/* FILTER PANEL */
+#filterPanel{position:absolute;bottom:0;left:0;right:0;background:#fff;border-radius:26px 26px 0 0;z-index:50;transform:translateY(100%);transition:transform .35s cubic-bezier(.4,0,.2,1);max-height:88%;overflow-y:auto;padding-bottom:16px;}
+#filterPanel.open{transform:translateY(0);}
+.filter-handle{width:38px;height:4px;background:var(--border);border-radius:2px;margin:12px auto 0;}
+.filter-header{display:flex;align-items:center;justify-content:space-between;padding:12px 18px 0;}
+.filter-title{font-family:'Playfair Display',serif;font-size:17px;font-weight:700;}
+.filter-reset{background:none;border:none;color:var(--rose);font-family:'DM Sans',sans-serif;font-size:13px;font-weight:600;cursor:pointer;}
+.filter-section{padding:14px 18px 0;}
+.filter-label{font-size:11px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;margin-bottom:8px;}
+.range-row{display:flex;align-items:center;gap:10px;}
+.range-row input[type=range]{flex:1;accent-color:var(--rose);}
+.range-val{font-size:13px;font-weight:600;color:var(--rose);min-width:38px;text-align:right;}
+.chip-grid{display:flex;flex-wrap:wrap;gap:7px;}
+.chip{padding:6px 12px;border-radius:20px;border:1.5px solid var(--border);font-size:12px;font-weight:500;cursor:pointer;background:#fff;color:var(--text);font-family:'DM Sans',sans-serif;transition:all .15s;}
+.chip.selected{background:var(--rose-light);border-color:var(--rose);color:var(--rose-dark);}
+.filter-divider{height:1px;background:var(--border);margin:14px 0 0;}
+.toggle-row{display:flex;align-items:center;justify-content:space-between;padding:12px 18px 0;}
+.toggle-name{font-size:13px;font-weight:500;}
+.toggle-sub{font-size:11px;color:var(--muted);margin-top:1px;}
+.toggle{position:relative;width:46px;height:25px;flex-shrink:0;}
+.toggle input{opacity:0;width:0;height:0;}
+.toggle-slider{position:absolute;inset:0;background:var(--border);border-radius:13px;cursor:pointer;transition:.3s;}
+.toggle-slider:before{content:'';position:absolute;height:19px;width:19px;left:3px;bottom:3px;background:#fff;border-radius:50%;transition:.3s;}
+.toggle input:checked+.toggle-slider{background:var(--rose);}
+.toggle input:checked+.toggle-slider:before{transform:translateX(21px);}
+.filter-apply{margin:16px 18px 0;}
+.active-filters{display:flex;gap:5px;overflow-x:auto;padding:7px 14px;flex-shrink:0;}
+.active-filters::-webkit-scrollbar{display:none;}
+.filter-pill{display:inline-flex;align-items:center;gap:5px;background:var(--rose-light);border:1px solid var(--rose);border-radius:20px;padding:4px 9px;font-size:11px;font-weight:600;color:var(--rose-dark);white-space:nowrap;flex-shrink:0;}
+.filter-pill .remove{cursor:pointer;}
+
+/* MATCH MODAL */
+.modal-overlay{position:absolute;top:0;left:0;right:0;bottom:0;background:rgba(26,26,46,0.85);display:none;align-items:center;justify-content:center;z-index:100;}
+.modal-overlay.show{display:flex;}
+.match-modal{background:#fff;border-radius:26px;padding:28px 22px;text-align:center;max-width:295px;width:90%;}
+.match-modal-title{font-family:'Playfair Display',serif;font-size:26px;font-weight:700;color:var(--rose);margin-bottom:7px;}
+.match-pair{display:flex;justify-content:center;gap:14px;margin-bottom:20px;}
+.match-pair-avatar{width:65px;height:65px;border-radius:50%;border:3px solid var(--rose);display:flex;align-items:center;justify-content:center;font-size:28px;background:var(--rose-light);}
+
+/* CHAT */
+#chat{background:#fff;}
+.chat-header{display:flex;align-items:center;gap:11px;padding:12px 15px;border-bottom:1px solid var(--border);flex-shrink:0;background:var(--navy);}
+.chat-back-btn{background:none;border:none;font-size:19px;cursor:pointer;color:rgba(255,255,255,0.7);}
+.chat-name{font-weight:600;font-size:14px;color:#fff;}
+.chat-online{font-size:11px;color:var(--mint);}
+.chat-msgs{flex:1;overflow-y:auto;padding:13px;display:flex;flex-direction:column;gap:9px;}
+.msg{max-width:76%;padding:10px 14px;border-radius:19px;font-size:13px;line-height:1.5;}
+.msg.received{background:var(--bg);border-bottom-left-radius:4px;align-self:flex-start;}
+.msg.sent{background:var(--rose);color:#fff;border-bottom-right-radius:4px;align-self:flex-end;}
+.msg-time{font-size:10px;color:var(--muted);text-align:center;}
+.chat-quick{display:flex;gap:7px;overflow-x:auto;padding:7px 13px;border-top:1px solid var(--border);flex-shrink:0;}
+.chat-quick::-webkit-scrollbar{display:none;}
+.quick-btn{background:var(--bg);border:1px solid var(--border);border-radius:14px;padding:5px 11px;font-size:11px;cursor:pointer;white-space:nowrap;font-family:'DM Sans',sans-serif;}
+.chat-input-row{display:flex;gap:9px;padding:10px 13px;border-top:1px solid var(--border);flex-shrink:0;}
+.chat-input{flex:1;padding:10px 14px;border:2px solid var(--border);border-radius:22px;font-family:'DM Sans',sans-serif;font-size:13px;outline:none;}
+.chat-input:focus{border-color:var(--rose);}
+.send-btn{width:42px;height:42px;background:var(--rose);border:none;border-radius:50%;cursor:pointer;font-size:17px;color:#fff;flex-shrink:0;}
+
+/* MATCHES */
+#matches{background:#fff;}
+.online-dot{position:absolute;bottom:2px;right:2px;width:11px;height:11px;background:var(--mint);border-radius:50%;border:2px solid #fff;}
+
+/* SUB MANAGE */
+#submanage{background:var(--bg);}
+.sub-card{background:#fff;border-radius:18px;padding:16px;margin-bottom:11px;}
+.sub-card h3{font-size:11px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;margin-bottom:11px;}
+.status-pill{display:inline-flex;align-items:center;gap:5px;padding:5px 12px;border-radius:20px;font-size:12px;font-weight:600;}
+.status-pill.trial{background:#E8F8EF;color:#0F6E56;}
+.status-pill.cancelled{background:#FCEBEB;color:#A32D2D;}
+.sub-detail-row{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--border);}
+.sub-detail-row:last-child{border:none;}
+.sub-detail-label{font-size:12px;color:var(--muted);}
+.sub-detail-value{font-size:12px;font-weight:600;}
+.cancel-btn{background:#FCEBEB;color:#A32D2D;border:none;border-radius:13px;padding:12px;font-family:'DM Sans',sans-serif;font-size:13px;font-weight:600;cursor:pointer;width:100%;}
+.cancel-confirm{background:#fff;border-radius:18px;padding:16px;margin-bottom:11px;border:2px solid #F09595;}
+.perk-item{display:flex;align-items:center;gap:9px;padding:7px 0;border-bottom:1px solid var(--border);}
+.perk-item:last-child{border:none;}
+
+/* PROFILE */
+#profile{background:var(--bg);}
+.profile-hero{background:linear-gradient(135deg,var(--navy),var(--navy3));height:190px;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:6px;position:relative;flex-shrink:0;}
+.profile-scroll{flex:1;overflow-y:auto;}
+.stat-card{flex:1;background:var(--rose-light);border-radius:14px;padding:12px;text-align:center;}
+.stat-num{font-family:'Playfair Display',serif;font-size:22px;font-weight:700;color:var(--rose-dark);}
+.stat-lbl{font-size:10px;color:var(--muted);margin-top:1px;}
+.tag{background:var(--rose-light);color:var(--rose-dark);font-size:12px;padding:5px 12px;border-radius:20px;font-weight:500;}
+.settings-item{display:flex;align-items:center;justify-content:space-between;padding:11px 0;border-bottom:1px solid var(--border);cursor:pointer;}
+.settings-item:last-child{border:none;}
+.settings-icon{font-size:16px;width:30px;height:30px;background:var(--bg);border-radius:9px;display:flex;align-items:center;justify-content:center;}
+
+/* RTL support */
+[dir="rtl"] .card-info{text-align:right;}
+[dir="rtl"] .card-meta{flex-direction:row-reverse;}
+[dir="rtl"] .card-tags{flex-direction:row-reverse;}
+[dir="rtl"] .feature-item{flex-direction:row-reverse;}
+[dir="rtl"] .lang-card{flex-direction:row-reverse;}
+</style>
+</head>
+<body>
+<div class="phone" id="appPhone">
+
+<!-- ===== LANGUAGE & COUNTRY SELECT ===== -->
+<div class="screen active" id="langselect">
+  <div class="lang-header">
+    <div class="lang-globe">🌍</div>
+    <div class="lang-title">Choose Your Language</div>
+    <div class="lang-sub">NearMe is available in 12 languages across 40+ countries</div>
+  </div>
+  <div class="lang-section">
+    <div class="lang-section-title">Select Language</div>
+    <div class="lang-grid" id="langGrid">
+      <div class="lang-card selected" onclick="selectLang('en','ltr')" data-lang="en"><div class="lang-flag">🇺🇸</div><div class="lang-info"><div class="lang-name">English</div><div class="lang-native">English</div></div><div class="lang-check">✓</div></div>
+      <div class="lang-card" onclick="selectLang('es','ltr')" data-lang="es"><div class="lang-flag">🇪🇸</div><div class="lang-info"><div class="lang-name">Spanish</div><div class="lang-native">Español</div></div><div class="lang-check">✓</div></div>
+      <div class="lang-card" onclick="selectLang('fr','ltr')" data-lang="fr"><div class="lang-flag">🇫🇷</div><div class="lang-info"><div class="lang-name">French</div><div class="lang-native">Français</div></div><div class="lang-check">✓</div></div>
+      <div class="lang-card" onclick="selectLang('de','ltr')" data-lang="de"><div class="lang-flag">🇩🇪</div><div class="lang-info"><div class="lang-name">German</div><div class="lang-native">Deutsch</div></div><div class="lang-check">✓</div></div>
+      <div class="lang-card" onclick="selectLang('pt','ltr')" data-lang="pt"><div class="lang-flag">🇧🇷</div><div class="lang-info"><div class="lang-name">Portuguese</div><div class="lang-native">Português</div></div><div class="lang-check">✓</div></div>
+      <div class="lang-card" onclick="selectLang('ja','ltr')" data-lang="ja"><div class="lang-flag">🇯🇵</div><div class="lang-info"><div class="lang-name">Japanese</div><div class="lang-native">日本語</div></div><div class="lang-check">✓</div></div>
+      <div class="lang-card" onclick="selectLang('ko','ltr')" data-lang="ko"><div class="lang-flag">🇰🇷</div><div class="lang-info"><div class="lang-name">Korean</div><div class="lang-native">한국어</div></div><div class="lang-check">✓</div></div>
+      <div class="lang-card" onclick="selectLang('zh','ltr')" data-lang="zh"><div class="lang-flag">🇨🇳</div><div class="lang-info"><div class="lang-name">Chinese</div><div class="lang-native">中文</div></div><div class="lang-check">✓</div></div>
+      <div class="lang-card" onclick="selectLang('ar','rtl')" data-lang="ar"><div class="lang-flag">🇸🇦</div><div class="lang-info"><div class="lang-name">Arabic</div><div class="lang-native">العربية</div></div><div class="lang-check">✓</div></div>
+      <div class="lang-card" onclick="selectLang('hi','ltr')" data-lang="hi"><div class="lang-flag">🇮🇳</div><div class="lang-info"><div class="lang-name">Hindi</div><div class="lang-native">हिंदी</div></div><div class="lang-check">✓</div></div>
+      <div class="lang-card" onclick="selectLang('it','ltr')" data-lang="it"><div class="lang-flag">🇮🇹</div><div class="lang-info"><div class="lang-name">Italian</div><div class="lang-native">Italiano</div></div><div class="lang-check">✓</div></div>
+      <div class="lang-card" onclick="selectLang('tl','ltr')" data-lang="tl"><div class="lang-flag">🇵🇭</div><div class="lang-info"><div class="lang-name">Filipino</div><div class="lang-native">Tagalog</div></div><div class="lang-check">✓</div></div>
+    </div>
+  </div>
+  <div class="country-scroll">
+    <div class="lang-section-title" style="padding:0 4px;margin-bottom:10px;">Select Your Country</div>
+    <input class="country-search" type="text" id="countrySearch" placeholder="🔍  Search countries..." oninput="filterCountries(this.value)"/>
+    <div class="country-list" id="countryList"></div>
+  </div>
+  <div class="lang-continue">
+    <button class="btn" onclick="confirmLang()" id="langContinueBtn">Continue →</button>
+    <div style="font-size:11px;color:rgba(255,255,255,0.4);text-align:center;margin-top:10px;">You can change this anytime in Settings</div>
+  </div>
+</div>
+
+<!-- ===== SPLASH ===== -->
+<div class="screen" id="splash">
+  <div style="text-align:center;">
+    <div class="logo-icon">💕</div>
+    <div class="logo-text">NearMe</div>
+    <div class="logo-sub" id="splashSub">Hyperlocal Dating</div>
+  </div>
+  <div class="splash-locale" onclick="goTo('langselect')" id="splashLocale">
+    <span id="splashFlag">🇺🇸</span>
+    <span id="splashLangName">English · United States</span>
+    <span style="color:rgba(255,255,255,0.5);font-size:12px;">✎</span>
+  </div>
+  <div class="splash-tagline" id="splashTagline">Meet someone who shares your streets, your coffee spots, your neighborhood life.</div>
+  <div class="splash-btns">
+    <button class="btn" id="splashGetStarted" onclick="goTo('ageverify')">Get Started — Verify Age</button>
+    <button class="btn outline" id="splashSignIn" onclick="requireAgeVerification('discover')">Sign In</button>
+  </div>
+</div>
+
+
+<!-- ===== AGE VERIFICATION / STRIPE IDENTITY ===== -->
+<div class="screen" id="ageverify">
+  <div class="verify-hero">
+    <div class="verify-icon">🪪</div>
+    <div class="verify-title">Verify You Are 18+</div>
+    <div class="verify-sub">NearMe uses Stripe Identity to verify age before users can swipe, match, message, or start a subscription.</div>
+  </div>
+  <div class="verify-body">
+    <div class="verify-status" id="verifyStatusBox">
+      <div class="verify-status-icon" id="verifyStatusIcon">⏳</div>
+      <div><div class="verify-status-title" id="verifyStatusTitle">Age verification required</div><div class="verify-status-sub" id="verifyStatusSub">Choose your residence country and document country to continue.</div></div>
+    </div>
+
+    <div class="form-group">
+      <div class="form-label">Country of residence</div>
+      <select class="form-input" id="residenceCountry" onchange="syncVerificationCountry()"></select>
+    </div>
+    <div class="form-group">
+      <div class="form-label">Country that issued your ID</div>
+      <select class="form-input" id="documentCountry" onchange="syncVerificationCountry()"></select>
+    </div>
+    <div class="form-group">
+      <div class="form-label">Document type</div>
+      <select class="form-input" id="documentType">
+        <option value="driving_license">Driver license</option>
+        <option value="id_card">National ID card</option>
+        <option value="passport">Passport</option>
+      </select>
+    </div>
+
+    <div class="verify-box">
+      <strong>Privacy-first rule</strong>
+      <p>NearMe should store only the verification result, status, Stripe Verification Session ID, and approved timestamp. Do not store ID photos, selfies, or full documents in your app database.</p>
+    </div>
+
+    <button class="btn" id="verifyStartBtn" onclick="startStripeIdentityVerification()">Start Stripe Identity Verification →</button>
+    <button class="btn ghost" onclick="goTo('splash')" style="margin-top:9px;">Back</button>
+
+    <div class="verify-demo-row">
+      <button class="btn-secondary" onclick="simulateVerification('approved')">Demo: Approve</button>
+      <button class="btn-secondary" onclick="simulateVerification('failed')">Demo: Fail</button>
+    </div>
+    <div class="verify-note">Production note: the verification result must come from your backend after validating Stripe webhooks. These demo buttons are only for prototype testing.</div>
+  </div>
+</div>
+
+<!-- ===== PAYWALL ===== -->
+<div class="screen" id="paywall">
+  <div class="paywall-hero">
+    <div class="trial-badge" id="pwTrialBadge">🎁 7-Day Free Trial</div>
+    <div class="paywall-title" id="pwTitle">Find someone nearby, risk-free</div>
+    <div class="paywall-sub" id="pwSub">Try everything free for 7 days. No charge until Day 8. Cancel anytime.</div>
+  </div>
+  <div class="plan-cards">
+    <div class="plan-card" id="planMonthly" onclick="selectPlan('monthly')">
+      <div class="plan-price" id="priceMonthly">$14.99</div><div class="plan-period" id="periodMonthly">per month</div><div class="plan-name" id="nameMonthly">Monthly</div>
+    </div>
+    <div class="plan-card selected" id="planQuarterly" onclick="selectPlan('quarterly')">
+      <div class="popular-tag" id="popularTag">Most Popular</div>
+      <div class="plan-price" id="priceQuarterly">$9.99</div><div class="plan-period" id="periodQuarterly">per month</div><div class="plan-name" id="nameQuarterly">Quarterly</div><div class="plan-save" id="saveQuarterly">Save 33%</div>
+    </div>
+    <div class="plan-card" id="planYearly" onclick="selectPlan('yearly')">
+      <div class="plan-price" id="priceYearly">$5.99</div><div class="plan-period" id="periodYearly">per month</div><div class="plan-name" id="nameYearly">Yearly</div><div class="plan-save" id="saveYearly">Save 60%</div>
+    </div>
+  </div>
+  <div class="features-list">
+    <div class="feature-item"><div class="feature-icon rose">💕</div><div class="feature-text"><strong id="f1">Unlimited Swipes</strong><span id="f1s">No daily limits</span></div></div>
+    <div class="feature-item"><div class="feature-icon gold">🗺️</div><div class="feature-text"><strong id="f2">Neighborhood Map</strong><span id="f2s">See who's near your spots</span></div></div>
+    <div class="feature-item"><div class="feature-icon navy">⚙️</div><div class="feature-text"><strong id="f3">Advanced Filters</strong><span id="f3s">Age, interests, distance</span></div></div>
+    <div class="feature-item"><div class="feature-icon rose">⭐</div><div class="feature-text"><strong id="f4">Super Likes</strong><span id="f4s">5 per day to stand out</span></div></div>
+    <div class="feature-item"><div class="feature-icon gold">🪪</div><div class="feature-text"><strong id="f5">Verified Profiles</strong><span id="f5s">ID-verified users only</span></div></div>
+  </div>
+  <div class="trial-info-box"><strong id="trialHow">📅 How your trial works</strong><p id="trialHowText">Start free today. Your card won't be charged until Day 8. We'll remind you 2 days before — cancel anytime.</p></div>
+  <div class="paywall-cta">
+    <button class="btn" id="pwCta" onclick="goTo('cardentry')">Start My Free 7-Day Trial →</button>
+    <div class="small-print" id="pwSmallPrint">No charge today · Cancel anytime · Auto-renews after trial</div>
+  </div>
+</div>
+
+<!-- ===== CARD ENTRY ===== -->
+<div class="screen" id="cardentry">
+  <div class="card-entry-header">
+    <div style="display:flex;align-items:center;gap:11px;margin-bottom:11px;">
+      <button class="back-btn" onclick="goTo('paywall')">←</button>
+      <div style="font-family:'Playfair Display',serif;font-size:18px;color:#fff;font-weight:700;" id="ceTitle">Add Payment Method</div>
+    </div>
+    <div class="secure-badge">🔒 <span id="ceSecure">Use Stripe Checkout / Elements in production</span></div>
+  </div>
+  <div style="flex:1;overflow-y:auto;">
+    <div class="card-visual">
+      <div style="font-size:10px;opacity:.6;text-transform:uppercase;letter-spacing:1px;margin-bottom:10px;">NearMe Premium</div>
+      <div class="chip-icon"></div>
+      <div class="card-visual-num" id="cardVisualNum">•••• •••• •••• ••••</div>
+      <div style="display:flex;justify-content:space-between;align-items:flex-end;">
+        <div><div style="font-size:9px;opacity:.6;text-transform:uppercase;letter-spacing:.5px;margin-bottom:2px;" id="ceCardHolder">Cardholder</div><div style="font-size:12px;font-weight:600;" id="cardVisualName">FULL NAME</div></div>
+        <div><div style="font-size:9px;opacity:.6;text-transform:uppercase;letter-spacing:.5px;margin-bottom:2px;" id="ceExpires">Expires</div><div style="font-size:12px;font-weight:600;" id="cardVisualExp">MM/YY</div></div>
+        <div style="font-size:20px;">💳</div>
+      </div>
+    </div>
+    <div class="card-form">
+      <div class="card-icon-badges"><div class="cib">VISA</div><div class="cib">MC</div><div class="cib">AMEX</div></div>
+      <div class="form-group"><div class="form-label" id="ceNameLabel">Cardholder Name</div><input class="form-input" type="text" id="ceNameInput" placeholder="Full name on card" autocomplete="cc-name" maxlength="80" oninput="updateCardName(this.value)"/></div>
+      <div class="form-group"><div class="form-label" id="ceCardLabel">Card Number</div><input class="form-input" type="text" placeholder="Use Stripe secure field" inputmode="numeric" autocomplete="cc-number" maxlength="19" oninput="formatCardNum(this)"/></div>
+      <div class="card-row">
+        <div class="form-group"><div class="form-label" id="ceExpLabel">Expiry</div><input class="form-input" type="text" placeholder="MM/YY" inputmode="numeric" autocomplete="cc-exp" maxlength="5" oninput="formatExpiry(this)"/></div>
+        <div class="form-group"><div class="form-label" id="ceCvvLabel">CVV</div><input class="form-input" type="password" placeholder="•••" inputmode="numeric" autocomplete="cc-csc" maxlength="4" oninput="this.value=this.value.replace(/\D/g,'')"/></div>
+      </div>
+      <div class="form-group"><div class="form-label" id="ceZipLabel">Postal / ZIP Code</div><input class="form-input" type="text" id="ceZipInput" placeholder="Enter postal code" autocomplete="postal-code" maxlength="10"/></div>
+      <div class="trial-summary">
+        <div class="trial-summary-title" id="ceSummaryTitle">Order Summary</div>
+        <div class="trial-row"><div class="trial-row-label" id="ceFreeLabel">7-Day Free Trial</div><div class="trial-row-value" style="color:var(--mint);font-weight:700;">FREE</div></div>
+        <div class="trial-row"><div class="trial-row-label" id="ceChargesLabel">Charges begin</div><div class="trial-row-value" id="chargeDate">Apr 18, 2026</div></div>
+        <div class="trial-row"><div class="trial-row-label" id="cePlanLabel">Plan</div><div class="trial-row-value" id="planLabel">Quarterly</div></div>
+        <div class="trial-row total"><div class="trial-row-label" style="font-weight:700;color:#412402;" id="ceDueLabel">Due today</div><div class="trial-row-value" id="ceDueValue">$0.00</div></div>
+      </div>
+      <button class="btn" id="ceActivateBtn" onclick="startTrial()" style="margin-bottom:8px;">Activate Free Trial — $0 Today</button>
+      <button class="btn ghost" onclick="goTo('paywall')" id="ceBackBtn">Back to Plans</button>
+      <div style="font-size:10px;color:var(--muted);text-align:center;margin-top:12px;line-height:1.7;" id="ceLegal">By continuing you agree to our Terms of Service. Security note: this demo must not process real card numbers. In production, use Stripe Checkout or Stripe Elements so card data never touches your server or this HTML page.</div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== TRIAL SUCCESS ===== -->
+<div class="screen" id="trialsuccess">
+  <div style="flex:1;overflow-y:auto;padding:28px 22px;display:flex;flex-direction:column;align-items:center;text-align:center;">
+    <div class="success-anim">🎉</div>
+    <div style="font-family:'Playfair Display',serif;font-size:26px;font-weight:700;margin-bottom:7px;" id="tsTitle">You're in!</div>
+    <div style="font-size:13px;color:var(--muted);line-height:1.7;margin-bottom:22px;" id="tsSub">Your free trial is active. Explore everything NearMe has to offer — on us, for 7 days.</div>
+    <div class="timeline">
+      <div class="timeline-item"><div class="timeline-dot active">✓</div><div class="timeline-info"><strong id="tl1">Today — Trial starts</strong><span id="tl1s">Full access, $0 charge</span></div></div>
+      <div class="timeline-item"><div class="timeline-dot warn">🔔</div><div class="timeline-info"><strong id="tl2">Day 5 — Reminder sent</strong><span id="tl2s">Email 2 days before trial ends</span></div></div>
+      <div class="timeline-item"><div class="timeline-dot upcoming">💳</div><div class="timeline-info"><strong id="successChargeDate">Apr 18 — First charge</strong><span id="successPlanLabel">Quarterly · $9.99/mo</span></div></div>
+      <div class="timeline-item"><div class="timeline-dot upcoming">♻️</div><div class="timeline-info"><strong id="tl4">Auto-renews</strong><span id="tl4s">Cancel anytime before Day 7</span></div></div>
+    </div>
+    <button class="btn" id="tsDiscover" onclick="goTo('discover')" style="margin-bottom:10px;">Start Discovering 💕</button>
+    <button style="background:var(--bg);border:1.5px solid var(--border);border-radius:14px;padding:12px;font-family:'DM Sans',sans-serif;font-size:13px;font-weight:500;cursor:pointer;width:100%;color:var(--muted);" id="tsManage" onclick="goTo('submanage')">Manage Subscription →</button>
+  </div>
+</div>
+
+<!-- ===== DISCOVER ===== -->
+<div class="screen" id="discover">
+  <div style="background:var(--navy);padding:13px 16px;flex-shrink:0;">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:7px;">
+      <div style="font-family:'Playfair Display',serif;font-size:21px;color:#fff;font-weight:700;">NearMe 💕</div>
+      <div style="display:flex;gap:7px;">
+        <button class="nav-icon-btn" onclick="toggleFilter()" title="Filters">⚙️</button>
+        <button class="nav-icon-btn" onclick="goTo('langselect')" title="Language">🌐</button>
+        <button class="nav-icon-btn" onclick="goTo('submanage')" title="Sub" style="position:relative;">💎<div style="position:absolute;top:5px;right:5px;width:7px;height:7px;background:var(--gold);border-radius:50%;border:1.5px solid var(--navy);"></div></button>
+      </div>
+    </div>
+    <div style="display:inline-flex;align-items:center;gap:5px;background:rgba(255,255,255,0.12);border:1px solid rgba(255,255,255,0.2);border-radius:20px;padding:6px 12px;font-size:12px;color:#fff;">
+      📍 <span id="discoverLocation">Montrose, Houston</span> · <span style="color:rgba(255,255,255,0.5);" id="radiusLabel">1.2 mi</span>
+    </div>
+  </div>
+  <div class="trial-banner" id="trialBanner" onclick="goTo('submanage')">
+    <div class="trial-banner-text" id="tbText">🎁 Free Trial Active</div>
+    <div class="trial-banner-days" id="tbDays">6 days left · Tap to manage →</div>
+  </div>
+  <div class="active-filters" id="activePills" style="display:none;"></div>
+  <div class="card-stack">
+    <div class="profile-card back-card"><div class="card-avatar" style="background:linear-gradient(135deg,#a18cd1,#fbc2eb);">🌸</div></div>
+    <div class="profile-card front-card" id="frontCard">
+      <div style="position:relative;">
+        <div class="card-avatar" id="cardEmoji" style="background:linear-gradient(135deg,#f6d365,#fda085);">🌺</div>
+        <div class="card-gradient"></div>
+        <div class="match-badge" id="matchBadge">🏠 2 shared spots</div>
+        <div class="card-info">
+          <div class="card-name" id="cardName">Sofia, 26</div>
+          <div class="card-meta"><span>📍 0.4 mi</span><span>·</span><span id="cardHood">Montrose</span></div>
+          <div class="card-tags" id="cardTags"></div>
+        </div>
+      </div>
+      <div style="padding:13px;"><p id="cardBio" style="font-size:13px;color:var(--muted);line-height:1.6;"></p></div>
+    </div>
+  </div>
+  <div class="action-row">
+    <button class="action-btn nope" onclick="swipeAction('nope')" id="btnNope">❌</button>
+    <button class="action-btn super" onclick="swipeAction('super')" id="btnSuper">⭐</button>
+    <button class="action-btn like" onclick="swipeAction('like')" id="btnLike">💕</button>
+  </div>
+
+  <!-- FILTER PANEL -->
+  <div id="filterPanel">
+    <div class="filter-handle"></div>
+    <div class="filter-header"><div class="filter-title" id="fpTitle">Filters ⚙️</div><button class="filter-reset" id="fpReset" onclick="resetFilters()">Reset all</button></div>
+    <div class="filter-section"><div class="filter-label" id="fpAgeLabel">Age Range</div>
+      <div style="display:flex;gap:10px;">
+        <div style="flex:1;"><div style="font-size:11px;color:var(--muted);margin-bottom:5px;" id="fpMin">Min</div><div class="range-row"><input type="range" min="18" max="60" value="18" step="1" id="ageMin" oninput="syncAge()"/><span class="range-val" id="ageMinVal">18</span></div></div>
+        <div style="flex:1;"><div style="font-size:11px;color:var(--muted);margin-bottom:5px;" id="fpMax">Max</div><div class="range-row"><input type="range" min="18" max="60" value="40" step="1" id="ageMax" oninput="syncAge()"/><span class="range-val" id="ageMaxVal">40</span></div></div>
+      </div>
+    </div>
+    <div class="filter-divider"></div>
+    <div class="filter-section"><div class="filter-label" id="fpDistLabel">Distance</div><div class="range-row"><input type="range" min="0.1" max="5" value="1.2" step="0.1" id="radiusSlider" oninput="syncRadius()"/><span class="range-val" id="radiusVal">1.2 mi</span></div></div>
+    <div class="filter-divider"></div>
+    <div class="filter-section"><div class="filter-label" id="fpInterestedLabel">Interested in</div>
+      <div class="chip-grid" id="genderChips">
+        <button class="chip selected" onclick="toggleChip(this,'gender')" id="chipWomen">Women</button>
+        <button class="chip" onclick="toggleChip(this,'gender')" id="chipMen">Men</button>
+        <button class="chip" onclick="toggleChip(this,'gender')" id="chipNB">Non-binary</button>
+        <button class="chip" onclick="toggleChip(this,'gender')" id="chipAll">Everyone</button>
+      </div>
+    </div>
+    <div class="filter-divider"></div>
+    <div class="filter-section"><div class="filter-label" id="fpInterestsLabel">Interests</div>
+      <div class="chip-grid" id="interestChips">
+        <button class="chip" onclick="toggleChip(this,'interest')">☕ Coffee</button>
+        <button class="chip" onclick="toggleChip(this,'interest')">🎶 Music</button>
+        <button class="chip" onclick="toggleChip(this,'interest')">🐕 Dogs</button>
+        <button class="chip" onclick="toggleChip(this,'interest')">🌮 Foodie</button>
+        <button class="chip" onclick="toggleChip(this,'interest')">🎨 Art</button>
+        <button class="chip" onclick="toggleChip(this,'interest')">🏄 Outdoors</button>
+        <button class="chip" onclick="toggleChip(this,'interest')">🧘 Yoga</button>
+        <button class="chip" onclick="toggleChip(this,'interest')">📸 Photo</button>
+        <button class="chip" onclick="toggleChip(this,'interest')">🌿 Plants</button>
+        <button class="chip" onclick="toggleChip(this,'interest')">🎮 Gaming</button>
+      </div>
+    </div>
+    <div class="filter-divider"></div>
+    <div class="filter-section"><div class="filter-label" id="fpGoalLabel">Relationship Goal</div>
+      <div class="chip-grid" id="goalChips">
+        <button class="chip selected" onclick="toggleChip(this,'goal')" id="chipLT">💞 Long-term</button>
+        <button class="chip" onclick="toggleChip(this,'goal')" id="chipCasual">😊 Casual</button>
+        <button class="chip" onclick="toggleChip(this,'goal')" id="chipFriend">👫 Friendship</button>
+        <button class="chip" onclick="toggleChip(this,'goal')" id="chipOpen">🤷 Open</button>
+      </div>
+    </div>
+    <div class="filter-divider"></div>
+    <div class="toggle-row"><div><div class="toggle-name" id="fpSharedName">Shared spots only</div><div class="toggle-sub" id="fpSharedSub">People who visit your fave places</div></div><label class="toggle"><input type="checkbox" id="sharedToggle" onchange="applyFilters()"/><span class="toggle-slider"></span></label></div>
+    <div class="toggle-row"><div><div class="toggle-name" id="fpVerifiedName">Verified profiles only</div><div class="toggle-sub" id="fpVerifiedSub">ID-verified users only</div></div><label class="toggle"><input type="checkbox" id="verifiedToggle" checked onchange="applyFilters()"/><span class="toggle-slider"></span></label></div>
+    <div class="toggle-row"><div><div class="toggle-name" id="fpOnlineName">Online now</div><div class="toggle-sub" id="fpOnlineSub">Prioritize active users</div></div><label class="toggle"><input type="checkbox" id="onlineToggle" onchange="applyFilters()"/><span class="toggle-slider"></span></label></div>
+    <div class="filter-apply"><button class="btn" id="fpApplyBtn" onclick="applyFilters();toggleFilter()">Apply Filters</button></div>
+  </div>
+
+  <!-- MATCH MODAL -->
+  <div class="modal-overlay" id="matchModal">
+    <div class="match-modal">
+      <div class="match-modal-title" id="mmTitle">It's a Match! 🎉</div>
+      <div style="font-size:13px;color:var(--muted);margin-bottom:18px;" id="mmSub">You and <span id="matchName">Sofia</span> both liked each other</div>
+      <div class="match-pair"><div class="match-pair-avatar">🙋</div><div style="font-size:26px;align-self:center;">💕</div><div class="match-pair-avatar" id="matchEmoji">🌺</div></div>
+      <button class="btn" id="mmMsgBtn" onclick="openMatchChat()" style="margin-bottom:0;">Send a Message</button>
+      <button class="btn-secondary" id="mmKeepBtn" onclick="closeModal()">Keep Swiping</button>
+    </div>
+  </div>
+
+  <div class="tab-bar">
+    <button class="tab-item active" onclick="setTab('discover')"><span>🔍</span><label id="tabDiscover">Discover</label></button>
+    <button class="tab-item" onclick="setTab('matches')"><span>💬</span><label id="tabMatches">Matches</label></button>
+    <button class="tab-item" onclick="setTab('profile')"><span>👤</span><label id="tabProfile">Profile</label></button>
+  </div>
+</div>
+
+<!-- ===== MATCHES ===== -->
+<div class="screen" id="matches">
+  <div style="background:var(--navy);padding:14px 16px;flex-shrink:0;">
+    <div style="font-family:'Playfair Display',serif;font-size:21px;color:#fff;font-weight:700;" id="matchesTitle">Matches 💌</div>
+    <div style="font-size:12px;color:rgba(255,255,255,0.5);margin-top:2px;" id="matchesSubtitle">4 new this week</div>
+  </div>
+  <div style="flex:1;overflow-y:auto;padding:14px;">
+    <div style="font-size:11px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;margin-bottom:11px;" id="newMatchesLabel">New Matches</div>
+    <div style="display:flex;gap:11px;overflow-x:auto;padding-bottom:8px;margin-bottom:18px;">
+      <div style="display:flex;flex-direction:column;align-items:center;gap:4px;cursor:pointer;flex-shrink:0;" onclick="openChat('Sofia','🌺','Hey! Coffee lover too? ☕')"><div style="width:58px;height:58px;border-radius:50%;border:3px solid var(--rose);display:flex;align-items:center;justify-content:center;font-size:24px;background:var(--rose-light);position:relative;">🌺<div class="online-dot"></div></div><label style="font-size:10px;color:var(--muted);font-weight:500;cursor:pointer;">Sofia</label></div>
+      <div style="display:flex;flex-direction:column;align-items:center;gap:4px;cursor:pointer;flex-shrink:0;" onclick="openChat('Riley','🎸','Hey there 👋')"><div style="width:58px;height:58px;border-radius:50%;border:3px solid var(--rose);display:flex;align-items:center;justify-content:center;font-size:24px;background:var(--rose-light);">🎸</div><label style="font-size:10px;color:var(--muted);font-weight:500;cursor:pointer;">Riley</label></div>
+      <div style="display:flex;flex-direction:column;align-items:center;gap:4px;cursor:pointer;flex-shrink:0;" onclick="openChat('Alex','🏄','Seen you at the coffee shop!')"><div style="width:58px;height:58px;border-radius:50%;border:3px solid var(--rose);display:flex;align-items:center;justify-content:center;font-size:24px;background:var(--rose-light);position:relative;">🏄<div class="online-dot"></div></div><label style="font-size:10px;color:var(--muted);font-weight:500;cursor:pointer;">Alex</label></div>
+      <div style="display:flex;flex-direction:column;align-items:center;gap:4px;cursor:pointer;flex-shrink:0;" onclick="openChat('Jamie','🌿','Fellow plant person? 🪴')"><div style="width:58px;height:58px;border-radius:50%;border:3px solid var(--rose);display:flex;align-items:center;justify-content:center;font-size:24px;background:var(--rose-light);">🌿</div><label style="font-size:10px;color:var(--muted);font-weight:500;cursor:pointer;">Jamie</label></div>
+    </div>
+    <div style="font-size:11px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;margin-bottom:9px;" id="conversationsLabel">Conversations</div>
+    <div style="display:flex;align-items:center;gap:12px;padding:11px 0;border-bottom:1px solid var(--border);cursor:pointer;" onclick="openChat('Sofia','🌺','Are you free Saturday? Coffee ☕')">
+      <div style="width:50px;height:50px;border-radius:50%;background:var(--rose-light);display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0;">🌺</div>
+      <div style="flex:1;"><div style="font-weight:600;font-size:14px;">Sofia, 26</div><div style="font-size:12px;color:var(--muted);margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:190px;" id="convo1Preview">Are you free Saturday? Coffee ☕</div></div>
+      <div style="display:flex;flex-direction:column;align-items:flex-end;gap:3px;"><div style="font-size:10px;color:var(--muted);">2m</div><div style="background:var(--rose);color:#fff;font-size:9px;font-weight:700;padding:2px 6px;border-radius:9px;">2</div></div>
+    </div>
+    <div style="display:flex;align-items:center;gap:12px;padding:11px 0;cursor:pointer;" onclick="openChat('Alex','🏄','Small world — we\'re basically neighbors!')">
+      <div style="width:50px;height:50px;border-radius:50%;background:var(--rose-light);display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0;">🏄</div>
+      <div style="flex:1;"><div style="font-weight:600;font-size:14px;">Alex, 29</div><div style="font-size:12px;color:var(--muted);margin-top:1px;" id="convo2Preview">Small world — we're basically neighbors!</div></div>
+      <div style="font-size:10px;color:var(--muted);">1h</div>
+    </div>
+  </div>
+  <div class="tab-bar">
+    <button class="tab-item" onclick="setTab('discover')"><span>🔍</span><label id="tabDiscover2">Discover</label></button>
+    <button class="tab-item active" onclick="setTab('matches')"><span>💬</span><label id="tabMatches2">Matches</label></button>
+    <button class="tab-item" onclick="setTab('profile')"><span>👤</span><label id="tabProfile2">Profile</label></button>
+  </div>
+</div>
+
+<!-- ===== CHAT ===== -->
+<div class="screen" id="chat">
+  <div class="chat-header">
+    <button class="chat-back-btn" onclick="goTo('matches')">←</button>
+    <div style="width:40px;height:40px;border-radius:50%;background:rgba(255,255,255,0.15);display:flex;align-items:center;justify-content:center;font-size:19px;" id="chatAvatar">🌺</div>
+    <div><div class="chat-name" id="chatName">Sofia, 26</div><div class="chat-online" id="chatOnline">● Online · 0.4 mi away</div></div>
+    <div style="margin-left:auto;display:flex;gap:7px;"><button class="nav-icon-btn">📍</button><button class="nav-icon-btn">⋯</button></div>
+  </div>
+  <div class="chat-msgs" id="chatMsgs"><div class="msg-time">Today</div></div>
+  <div class="chat-quick" id="chatQuick">
+    <button class="quick-btn" id="qr1" onclick="quickReply(t('qr1'))">☕ Coffee sometime?</button>
+    <button class="quick-btn" id="qr2" onclick="quickReply(t('qr2'))">👋 Hey there!</button>
+    <button class="quick-btn" id="qr3" onclick="quickReply(t('qr3'))">📍 I'm nearby!</button>
+    <button class="quick-btn" id="qr4" onclick="quickReply(t('qr4'))">🍕 Dinner this week?</button>
+  </div>
+  <div class="chat-input-row">
+    <input class="chat-input" id="chatInputField" placeholder="Type a message..." onkeydown="if(event.key==='Enter')sendMsg()"/>
+    <button class="send-btn" onclick="sendMsg()">➤</button>
+  </div>
+</div>
+
+<!-- ===== SUBSCRIPTION MANAGEMENT ===== -->
+<div class="screen" id="submanage">
+  <div style="background:var(--navy);padding:16px;flex-shrink:0;">
+    <div style="display:flex;align-items:center;gap:10px;margin-bottom:2px;"><button class="back-btn" onclick="goTo('discover')">←</button><div style="font-family:'Playfair Display',serif;font-size:19px;color:#fff;font-weight:700;" id="smTitle">Subscription</div></div>
+    <div style="font-size:12px;color:rgba(255,255,255,0.5);padding-left:34px;" id="smSub">Manage your NearMe plan</div>
+  </div>
+  <div style="flex:1;overflow-y:auto;padding:13px;">
+    <div class="sub-card">
+      <h3 id="smStatusTitle">Current Status</h3>
+      <div style="margin-bottom:12px;"><div class="status-pill trial" id="subStatusPill">🎁 Free Trial Active</div></div>
+      <div class="sub-detail-row"><div class="sub-detail-label" id="smPlanLabel">Plan</div><div class="sub-detail-value" id="subPlanName">Quarterly · $9.99/mo</div></div>
+      <div class="sub-detail-row"><div class="sub-detail-label" id="smTrialLabel">Trial ends</div><div class="sub-detail-value" id="subTrialEnd">Apr 17, 2026</div></div>
+      <div class="sub-detail-row"><div class="sub-detail-label" id="smChargeLabel">First charge</div><div class="sub-detail-value" id="subFirstCharge">Apr 18, 2026</div></div>
+      <div class="sub-detail-row"><div class="sub-detail-label" id="smPayLabel">Payment</div><div class="sub-detail-value">Visa •••• 4242</div></div>
+      <div class="sub-detail-row"><div class="sub-detail-label" id="smRenewLabel">Auto-renews</div><div class="sub-detail-value" id="subRenews">Jul 18, 2026</div></div>
+    </div>
+    <div class="sub-card">
+      <h3 id="smIncludedTitle">What's Included</h3>
+      <div class="perk-item"><div style="font-size:16px;width:26px;text-align:center;">💕</div><div style="font-size:13px;font-weight:500;" id="perk1">Unlimited swipes</div></div>
+      <div class="perk-item"><div style="font-size:16px;width:26px;text-align:center;">🗺️</div><div style="font-size:13px;font-weight:500;" id="perk2">Neighborhood map</div></div>
+      <div class="perk-item"><div style="font-size:16px;width:26px;text-align:center;">⚙️</div><div style="font-size:13px;font-weight:500;" id="perk3">Advanced filters</div></div>
+      <div class="perk-item"><div style="font-size:16px;width:26px;text-align:center;">⭐</div><div style="font-size:13px;font-weight:500;" id="perk4">5 super likes/day</div></div>
+      <div class="perk-item"><div style="font-size:16px;width:26px;text-align:center;">🪪</div><div style="font-size:13px;font-weight:500;" id="perk5">Verified badge</div></div>
+    </div>
+    <div class="sub-card">
+      <h3 id="smChangeTitle">Change Plan</h3>
+      <div style="display:flex;gap:7px;">
+        <button style="flex:1;padding:10px 5px;border:1.5px solid var(--border);border-radius:12px;font-family:'DM Sans',sans-serif;font-size:11px;cursor:pointer;background:#fff;font-weight:500;" onclick="changePlan('monthly')" id="smMonthly">Monthly<br/><span style="color:var(--muted);" id="smMonthlyPrice">$14.99</span></button>
+        <button style="flex:1;padding:10px 5px;border:2px solid var(--rose);border-radius:12px;font-family:'DM Sans',sans-serif;font-size:11px;cursor:pointer;background:var(--rose-light);font-weight:600;color:var(--rose-dark);" id="smQuarterly">Quarterly ✓<br/><span id="smQuarterlyPrice">$9.99</span></button>
+        <button style="flex:1;padding:10px 5px;border:1.5px solid var(--border);border-radius:12px;font-family:'DM Sans',sans-serif;font-size:11px;cursor:pointer;background:#fff;font-weight:500;" onclick="changePlan('yearly')" id="smYearly">Yearly<br/><span style="color:var(--mint);" id="smYearlyPrice">$5.99</span></button>
+      </div>
+    </div>
+    <div class="sub-card" id="cancelSection">
+      <h3 id="smCancelTitle">Cancel Subscription</h3>
+      <p style="font-size:12px;color:var(--muted);line-height:1.6;margin-bottom:12px;" id="smCancelText">Cancel before <strong id="cancelDeadline">Apr 17, 2026</strong> to avoid being charged. You keep access until trial ends.</p>
+      <button class="cancel-btn" id="smCancelBtn" onclick="showCancelConfirm()">Cancel Free Trial</button>
+    </div>
+    <div class="cancel-confirm" id="cancelConfirm" style="display:none;">
+      <div style="font-size:14px;font-weight:700;color:#A32D2D;margin-bottom:7px;" id="smConfirmTitle">Are you sure?</div>
+      <p style="font-size:12px;color:#791F1F;line-height:1.6;margin-bottom:14px;" id="smConfirmText">You'll lose all premium features after <strong id="cancelConfirmDate">Apr 17</strong>.</p>
+      <div style="display:flex;gap:9px;">
+        <button style="flex:1;padding:11px;border:1.5px solid var(--border);border-radius:12px;font-family:'DM Sans',sans-serif;font-size:13px;cursor:pointer;background:#fff;font-weight:500;" id="smKeepBtn" onclick="hideCancelConfirm()">Keep Trial</button>
+        <button style="flex:1;padding:11px;border:none;border-radius:12px;font-family:'DM Sans',sans-serif;font-size:13px;cursor:pointer;background:#E24B4A;color:#fff;font-weight:600;" id="smYesCancelBtn" onclick="confirmCancel()">Yes, Cancel</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== PROFILE ===== -->
+<div class="screen" id="profile">
+  <div class="profile-hero">
+    <div style="font-size:52px;">🙋</div>
+    <div style="font-family:'Playfair Display',serif;font-size:21px;color:#fff;font-weight:700;" id="profileTitle">My Profile</div>
+    <div style="font-size:12px;color:rgba(255,255,255,0.7);" id="profileLocation">📍 Montrose, Houston</div>
+    <button style="position:absolute;top:14px;right:14px;background:rgba(255,255,255,0.2);border:none;color:#fff;padding:7px 14px;border-radius:18px;font-family:'DM Sans',sans-serif;font-size:12px;font-weight:600;cursor:pointer;" id="profileEdit">Edit</button>
+    <button style="position:absolute;top:14px;left:14px;background:rgba(255,255,255,0.12);border:1px solid rgba(255,255,255,0.2);border-radius:18px;padding:6px 12px;font-family:'DM Sans',sans-serif;font-size:12px;color:rgba(255,255,255,0.8);cursor:pointer;" onclick="goTo('langselect')">🌐 <span id="profileLangBtn">EN</span></button>
+  </div>
+  <div class="profile-scroll">
+    <div style="padding:14px;background:var(--bg);">
+      <div style="display:flex;gap:9px;margin-bottom:12px;">
+        <div class="stat-card"><div class="stat-num">12</div><div class="stat-lbl" id="statMatches">Matches</div></div>
+        <div class="stat-card"><div class="stat-num">4</div><div class="stat-lbl" id="statConvos">Convos</div></div>
+        <div class="stat-card"><div class="stat-num">✅</div><div class="stat-lbl" id="statVerified">Verified</div></div>
+      </div>
+      <div style="background:#fff;border-radius:18px;padding:16px;margin-bottom:12px;cursor:pointer;" onclick="goTo('submanage')">
+        <div style="display:flex;align-items:center;justify-content:space-between;">
+          <div style="display:flex;align-items:center;gap:10px;">
+            <div style="width:38px;height:38px;background:var(--gold-light);border-radius:11px;display:flex;align-items:center;justify-content:center;font-size:19px;">💎</div>
+            <div><div style="font-size:14px;font-weight:600;" id="premiumLabel">NearMe Premium</div><div style="font-size:11px;color:var(--mint);font-weight:600;" id="premiumTrialLabel">🎁 Free Trial — 6 days left</div></div>
+          </div>
+          <div style="font-size:13px;color:var(--muted);">→</div>
+        </div>
+      </div>
+      <div style="background:#fff;border-radius:18px;padding:16px;margin-bottom:12px;">
+        <div style="font-size:11px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;margin-bottom:10px;" id="profileAboutTitle">About Me</div>
+        <p style="font-size:13px;line-height:1.7;color:var(--text);" id="profileAbout">Houston local who loves discovering new spots in Montrose. Coffee enthusiast, amateur photographer, weekend hiker.</p>
+      </div>
+      <div style="background:#fff;border-radius:18px;padding:16px;margin-bottom:12px;">
+        <div style="font-size:11px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;margin-bottom:10px;" id="profileInterestsTitle">Interests</div>
+        <div style="display:flex;flex-wrap:wrap;gap:7px;"><span class="tag">☕ Coffee</span><span class="tag">📸 Photography</span><span class="tag">🥾 Hiking</span><span class="tag">🎶 Music</span><span class="tag">🌮 Tacos</span></div>
+      </div>
+      <div style="background:#fff;border-radius:18px;padding:16px;margin-bottom:12px;">
+        <div style="font-size:11px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;margin-bottom:10px;" id="profileSettingsTitle">Settings</div>
+        <div class="settings-item" onclick="goTo('langselect')"><div style="display:flex;align-items:center;gap:10px;"><div class="settings-icon">🌐</div><span style="font-size:13px;font-weight:500;" id="settingsLang">Language & Country</span></div><span style="font-size:12px;color:var(--muted);" id="settingsLangVal">🇺🇸 English</span></div>
+        <div class="settings-item"><div style="display:flex;align-items:center;gap:10px;"><div class="settings-icon">🔔</div><span style="font-size:13px;font-weight:500;" id="settingsNotif">Notifications</span></div><span style="font-size:12px;color:var(--muted);" id="settingsNotifVal">On →</span></div>
+        <div class="settings-item" onclick="goTo('ageverify')"><div style="display:flex;align-items:center;gap:10px;"><div class="settings-icon">🪪</div><span style="font-size:13px;font-weight:500;" id="settingsVerify">Verification</span></div><span style="color:var(--gold);font-size:11px;font-weight:600;" id="settingsVerifyStatus">Required →</span></div>
+        <div class="settings-item" onclick="goTo('splash')"><div style="display:flex;align-items:center;gap:10px;"><div class="settings-icon">🚪</div><span style="font-size:13px;font-weight:500;color:#E53935;" id="settingsSignOut">Sign Out</span></div><span style="color:var(--muted);">→</span></div>
+      </div>
+    </div>
+  </div>
+  <div class="tab-bar">
+    <button class="tab-item" onclick="setTab('discover')"><span>🔍</span><label id="tabDiscover3">Discover</label></button>
+    <button class="tab-item" onclick="setTab('matches')"><span>💬</span><label id="tabMatches3">Matches</label></button>
+    <button class="tab-item active" onclick="setTab('profile')"><span>👤</span><label id="tabProfile3">Profile</label></button>
+  </div>
+</div>
+
+<script>
+// ===================== TRANSLATIONS =====================
+const translations={
+  en:{dir:'ltr',
+    splashSub:'Hyperlocal Dating',splashTagline:'Meet someone who shares your streets, your coffee spots, your neighborhood life.',
+    getStarted:'Get Started — Free Trial',signIn:'Sign In',
+    trialBadge:'🎁 7-Day Free Trial',pwTitle:'Find someone nearby, risk-free',pwSub:'Try everything free for 7 days. No charge until Day 8. Cancel anytime.',
+    monthly:'Monthly',quarterly:'Quarterly',yearly:'Yearly',perMonth:'per month',save33:'Save 33%',save60:'Save 60%',mostPopular:'Most Popular',
+    f1:'Unlimited Swipes',f1s:'No daily limits',f2:'Neighborhood Map',f2s:"See who's near your spots",f3:'Advanced Filters',f3s:'Age, interests, distance',f4:'Super Likes',f4s:'5 per day to stand out',f5:'Verified Profiles',f5s:'ID-verified users only',
+    trialHow:'📅 How your trial works',trialHowText:"Start free today. Your card won't be charged until Day 8. We'll remind you 2 days before — cancel anytime.",
+    startTrial:'Start My Free 7-Day Trial →',noCharge:'No charge today · Cancel anytime · Auto-renews after trial',
+    ceTitle:'Add Payment Method',ceSecure:'Use Stripe Checkout / Elements in production',ceCardHolder:'Cardholder',ceExpires:'Expires',
+    ceNameLabel:'Cardholder Name',ceCardLabel:'Card Number',ceExpLabel:'Expiry',ceCvvLabel:'CVV',ceZipLabel:'Postal / ZIP Code',
+    ceSummaryTitle:'Order Summary',ceFreeLabel:'7-Day Free Trial',ceChargesLabel:'Charges begin',cePlanLabel:'Plan',ceDueLabel:'Due today',ceDueValue:'$0.00',
+    ceActivateBtn:'Activate Free Trial — $0 Today',ceBackBtn:'Back to Plans',
+    ceLegal:'By continuing you agree to our Terms. Card verified, not charged today. After 7 days your plan begins. Cancel anytime.',
+    tsTitle:"You're in!",tsSub:'Your free trial is active. Explore everything NearMe has to offer — on us, for 7 days.',
+    tl1:'Today — Trial starts',tl1s:'Full access, $0 charge',tl2:'Day 5 — Reminder sent',tl2s:'Email 2 days before trial ends',tl4:'Auto-renews',tl4s:'Cancel anytime before Day 7',
+    tsDiscover:'Start Discovering 💕',tsManage:'Manage Subscription →',
+    tbText:'🎁 Free Trial Active',tbDays:'6 days left · Tap to manage →',
+    tabDiscover:'Discover',tabMatches:'Matches',tabProfile:'Profile',
+    fpTitle:'Filters ⚙️',fpReset:'Reset all',fpAgeLabel:'Age Range',fpMin:'Min',fpMax:'Max',fpDistLabel:'Distance',fpInterestedLabel:'Interested in',fpInterestsLabel:'Interests',fpGoalLabel:'Relationship Goal',
+    chipWomen:'Women',chipMen:'Men',chipNB:'Non-binary',chipAll:'Everyone',chipLT:'💞 Long-term',chipCasual:'😊 Casual',chipFriend:'👫 Friendship',chipOpen:'🤷 Open',
+    fpSharedName:'Shared spots only',fpSharedSub:'People who visit your fave places',fpVerifiedName:'Verified profiles only',fpVerifiedSub:'ID-verified users only',fpOnlineName:'Online now',fpOnlineSub:'Prioritize active users',fpApplyBtn:'Apply Filters',
+    mmTitle:"It's a Match! 🎉",mmSub:'You and {name} both liked each other',mmMsgBtn:'Send a Message',mmKeepBtn:'Keep Swiping',
+    matchesTitle:'Matches 💌',matchesSubtitle:'4 new this week',newMatchesLabel:'New Matches',conversationsLabel:'Conversations',
+    chatOnline:'● Online · 0.4 mi away',
+    qr1:'☕ Coffee sometime?',qr2:'👋 Hey there!',qr3:"📍 I'm nearby!",qr4:'🍕 Dinner this week?',
+    chatReplies:["That sounds amazing! 😊","Yes! Let's make it happen ☕","Oh wow, total coincidence!","I know that spot! 🌟","Can't wait! 😄"],
+    smTitle:'Subscription',smSub:'Manage your NearMe plan',smStatusTitle:'Current Status',smPlanLabel:'Plan',smTrialLabel:'Trial ends',smChargeLabel:'First charge',smPayLabel:'Payment',smRenewLabel:'Auto-renews',
+    smIncludedTitle:"What's Included",smChangeTitle:'Change Plan',smCancelTitle:'Cancel Subscription',smCancelText:'Cancel before {date} to avoid being charged.',smCancelBtn:'Cancel Free Trial',smConfirmTitle:'Are you sure?',smConfirmText:"You'll lose all premium features after {date}.",smKeepBtn:'Keep Trial',smYesCancelBtn:'Yes, Cancel',
+    perk1:'Unlimited swipes',perk2:'Neighborhood map',perk3:'Advanced filters',perk4:'5 super likes/day',perk5:'Verified badge',
+    profileTitle:'My Profile',profileAboutTitle:'About Me',profileInterestsTitle:'Interests',profileSettingsTitle:'Settings',
+    settingsLang:'Language & Country',settingsNotif:'Notifications',settingsNotifVal:'On →',settingsVerify:'Verification',settingsSignOut:'Sign Out',
+    statMatches:'Matches',statConvos:'Convos',statVerified:'Verified',premiumLabel:'NearMe Premium',premiumTrialLabel:'🎁 Free Trial — 6 days left',profileEdit:'Edit',
+    discoverLocation:'Montrose, Houston',
+    currency:'$',prices:{monthly:'14.99',quarterly:'9.99',yearly:'5.99'},
+    trialActive:'🎁 Free Trial Active',cancelled:'❌ Cancelled',statusTrial:'🎁 Free Trial Active',statusCancelled:'❌ Cancelled',
+    cancelledMsg:'Access remains until {date}. You won\'t be charged.',restartTrial:'Restart Trial',
+    changePlanMsg:'Plan changed to {plan}. Takes effect after trial ends.',
+  },
+  es:{dir:'ltr',
+    splashSub:'Citas Hiperlocales',splashTagline:'Conoce a alguien que comparte tus calles, tus cafés favoritos, tu vida en el barrio.',
+    getStarted:'Comenzar — Prueba Gratis',signIn:'Iniciar Sesión',
+    trialBadge:'🎁 7 Días Gratis',pwTitle:'Encuentra a alguien cercano, sin riesgo',pwSub:'Prueba todo gratis por 7 días. Sin cargo hasta el Día 8. Cancela cuando quieras.',
+    monthly:'Mensual',quarterly:'Trimestral',yearly:'Anual',perMonth:'por mes',save33:'Ahorra 33%',save60:'Ahorra 60%',mostPopular:'Más Popular',
+    f1:'Deslizamientos ilimitados',f1s:'Sin límites diarios',f2:'Mapa del Vecindario',f2s:'Ve quién está cerca',f3:'Filtros Avanzados',f3s:'Edad, intereses, distancia',f4:'Super Likes',f4s:'5 por día',f5:'Perfiles Verificados',f5s:'Solo usuarios verificados',
+    trialHow:'📅 Cómo funciona tu prueba',trialHowText:'Comienza gratis hoy. Tu tarjeta no se cobrará hasta el Día 8. Te recordaremos 2 días antes.',
+    startTrial:'Comenzar Mi Prueba Gratis →',noCharge:'Sin cargo hoy · Cancela cuando quieras · Se renueva automáticamente',
+    ceTitle:'Agregar Método de Pago',ceSecure:'Protegido por Stripe · SSL 256 bits',ceCardHolder:'Titular',ceExpires:'Vence',
+    ceNameLabel:'Nombre del Titular',ceCardLabel:'Número de Tarjeta',ceExpLabel:'Vencimiento',ceCvvLabel:'CVV',ceZipLabel:'Código Postal',
+    ceSummaryTitle:'Resumen del Pedido',ceFreeLabel:'7 Días Gratis',ceChargesLabel:'Cobros comienzan',cePlanLabel:'Plan',ceDueLabel:'Total hoy',ceDueValue:'$0.00',
+    ceActivateBtn:'Activar Prueba Gratis — $0 Hoy',ceBackBtn:'Volver a Planes',
+    ceLegal:'Al continuar aceptas nuestros Términos. Tarjeta verificada, sin cargo hoy. Después de 7 días tu plan comienza. Cancela cuando quieras.',
+    tsTitle:'¡Ya estás dentro!',tsSub:'Tu prueba gratuita está activa. Explora todo lo que NearMe tiene para ofrecer — gratis por 7 días.',
+    tl1:'Hoy — Comienza la prueba',tl1s:'Acceso completo, sin cargo',tl2:'Día 5 — Recordatorio enviado',tl2s:'Email 2 días antes de que termine',tl4:'Se renueva automáticamente',tl4s:'Cancela antes del Día 7',
+    tsDiscover:'Comenzar a Descubrir 💕',tsManage:'Gestionar Suscripción →',
+    tbText:'🎁 Prueba Gratuita Activa',tbDays:'6 días restantes · Toca para gestionar →',
+    tabDiscover:'Descubrir',tabMatches:'Matches',tabProfile:'Perfil',
+    fpTitle:'Filtros ⚙️',fpReset:'Restablecer',fpAgeLabel:'Rango de Edad',fpMin:'Mín',fpMax:'Máx',fpDistLabel:'Distancia',fpInterestedLabel:'Me interesan',fpInterestsLabel:'Intereses',fpGoalLabel:'Objetivo',
+    chipWomen:'Mujeres',chipMen:'Hombres',chipNB:'No binario',chipAll:'Todos',chipLT:'💞 Relación seria',chipCasual:'😊 Casual',chipFriend:'👫 Amistad',chipOpen:'🤷 Abierto',
+    fpSharedName:'Solo lugares compartidos',fpSharedSub:'Personas que visitan tus lugares',fpVerifiedName:'Solo perfiles verificados',fpVerifiedSub:'Solo usuarios verificados',fpOnlineName:'Conectado ahora',fpOnlineSub:'Priorizar usuarios activos',fpApplyBtn:'Aplicar Filtros',
+    mmTitle:'¡Es un Match! 🎉',mmSub:'A ti y a {name} se gustan mutuamente',mmMsgBtn:'Enviar Mensaje',mmKeepBtn:'Seguir Deslizando',
+    matchesTitle:'Matches 💌',matchesSubtitle:'4 nuevos esta semana',newMatchesLabel:'Nuevos Matches',conversationsLabel:'Conversaciones',
+    chatOnline:'● En línea · 0.6 km',
+    qr1:'☕ ¿Un café?',qr2:'👋 ¡Hola!',qr3:'📍 ¡Estoy cerca!',qr4:'🍕 ¿Cenar esta semana?',
+    chatReplies:['¡Suena genial! 😊','¡Sí! Hagámoslo ☕','¡Qué coincidencia!','¡Conozco ese lugar! 🌟','¡No puedo esperar! 😄'],
+    smTitle:'Suscripción',smSub:'Gestiona tu plan NearMe',smStatusTitle:'Estado Actual',smPlanLabel:'Plan',smTrialLabel:'Prueba termina',smChargeLabel:'Primer cobro',smPayLabel:'Pago',smRenewLabel:'Se renueva',
+    smIncludedTitle:'Qué Incluye',smChangeTitle:'Cambiar Plan',smCancelTitle:'Cancelar Suscripción',smCancelText:'Cancela antes del {date} para evitar cargos.',smCancelBtn:'Cancelar Prueba',smConfirmTitle:'¿Estás seguro/a?',smConfirmText:'Perderás todas las funciones premium después del {date}.',smKeepBtn:'Mantener Prueba',smYesCancelBtn:'Sí, Cancelar',
+    perk1:'Deslizamientos ilimitados',perk2:'Mapa del vecindario',perk3:'Filtros avanzados',perk4:'5 super likes/día',perk5:'Insignia verificado',
+    profileTitle:'Mi Perfil',profileAboutTitle:'Sobre Mí',profileInterestsTitle:'Intereses',profileSettingsTitle:'Ajustes',
+    settingsLang:'Idioma y País',settingsNotif:'Notificaciones',settingsNotifVal:'Activado →',settingsVerify:'Verificación',settingsSignOut:'Cerrar Sesión',
+    statMatches:'Matches',statConvos:'Charlas',statVerified:'Verificado',premiumLabel:'NearMe Premium',premiumTrialLabel:'🎁 Prueba Gratis — 6 días',profileEdit:'Editar',
+    discoverLocation:'Montrose, Houston',
+    currency:'$',prices:{monthly:'14.99',quarterly:'9.99',yearly:'5.99'},
+    trialActive:'🎁 Prueba Gratuita Activa',cancelled:'❌ Cancelado',statusTrial:'🎁 Prueba Gratuita Activa',statusCancelled:'❌ Cancelado',
+    cancelledMsg:'Acceso hasta {date}. No se te cobrará.',restartTrial:'Reiniciar Prueba',
+    changePlanMsg:'Plan cambiado a {plan}. Efectivo después de la prueba.',
+  },
+  fr:{dir:'ltr',
+    splashSub:'Rencontres Hyperlocales',splashTagline:'Rencontrez quelqu\'un qui partage vos rues, vos cafés préférés, votre vie de quartier.',
+    getStarted:'Commencer — Essai Gratuit',signIn:'Se Connecter',
+    trialBadge:'🎁 7 Jours Gratuits',pwTitle:'Trouvez quelqu\'un près de chez vous',pwSub:'Essayez tout gratuitement pendant 7 jours. Aucun frais avant le Jour 8. Annulez à tout moment.',
+    monthly:'Mensuel',quarterly:'Trimestriel',yearly:'Annuel',perMonth:'par mois',save33:'Économisez 33%',save60:'Économisez 60%',mostPopular:'Le Plus Populaire',
+    f1:'Swipes Illimités',f1s:'Aucune limite quotidienne',f2:'Carte du Quartier',f2s:'Voyez qui est près de vos spots',f3:'Filtres Avancés',f3s:'Âge, intérêts, distance',f4:'Super Likes',f4s:'5 par jour',f5:'Profils Vérifiés',f5s:'Utilisateurs vérifiés uniquement',
+    trialHow:'📅 Comment fonctionne votre essai',trialHowText:'Commencez gratuitement. Votre carte ne sera débitée qu\'au Jour 8. Nous vous rappellerons 2 jours avant.',
+    startTrial:'Commencer Mon Essai Gratuit →',noCharge:'Aucun frais aujourd\'hui · Annulez à tout moment',
+    ceTitle:'Ajouter un Moyen de Paiement',ceSecure:'Sécurisé par Stripe · SSL 256 bits',ceCardHolder:'Titulaire',ceExpires:'Expire',
+    ceNameLabel:'Nom du Titulaire',ceCardLabel:'Numéro de Carte',ceExpLabel:'Expiration',ceCvvLabel:'CVV',ceZipLabel:'Code Postal',
+    ceSummaryTitle:'Récapitulatif',ceFreeLabel:'7 Jours Gratuits',ceChargesLabel:'Facturation commence',cePlanLabel:'Formule',ceDueLabel:'À payer aujourd\'hui',ceDueValue:'0,00 €',
+    ceActivateBtn:'Activer l\'Essai Gratuit — 0 € Aujourd\'hui',ceBackBtn:'Retour aux Formules',
+    ceLegal:'En continuant, vous acceptez nos CGU. Carte vérifiée, non débitée aujourd\'hui. Après 7 jours, votre formule commence. Annulez à tout moment.',
+    tsTitle:'Vous êtes inscrit(e) !',tsSub:'Votre essai gratuit est actif. Explorez tout ce que NearMe a à offrir — gratuitement pendant 7 jours.',
+    tl1:'Aujourd\'hui — Essai commence',tl1s:'Accès complet, 0 €',tl2:'Jour 5 — Rappel envoyé',tl2s:'Email 2 jours avant la fin',tl4:'Renouvellement automatique',tl4s:'Annulez avant le Jour 7',
+    tsDiscover:'Commencer à Découvrir 💕',tsManage:'Gérer l\'Abonnement →',
+    tbText:'🎁 Essai Gratuit Actif',tbDays:'6 jours restants · Appuyez pour gérer →',
+    tabDiscover:'Découvrir',tabMatches:'Matchs',tabProfile:'Profil',
+    fpTitle:'Filtres ⚙️',fpReset:'Réinitialiser',fpAgeLabel:'Tranche d\'âge',fpMin:'Min',fpMax:'Max',fpDistLabel:'Distance',fpInterestedLabel:'Je cherche',fpInterestsLabel:'Intérêts',fpGoalLabel:'Objectif relationnel',
+    chipWomen:'Femmes',chipMen:'Hommes',chipNB:'Non-binaire',chipAll:'Tout le monde',chipLT:'💞 Relation sérieuse',chipCasual:'😊 Casual',chipFriend:'👫 Amitié',chipOpen:'🤷 Ouvert(e)',
+    fpSharedName:'Lieux partagés uniquement',fpSharedSub:'Personnes qui visitent vos spots',fpVerifiedName:'Profils vérifiés uniquement',fpVerifiedSub:'Utilisateurs vérifiés uniquement',fpOnlineName:'En ligne maintenant',fpOnlineSub:'Prioriser les utilisateurs actifs',fpApplyBtn:'Appliquer les Filtres',
+    mmTitle:'C\'est un Match ! 🎉',mmSub:'Vous et {name} vous êtes mutuellement aimés',mmMsgBtn:'Envoyer un Message',mmKeepBtn:'Continuer à Swiper',
+    matchesTitle:'Matchs 💌',matchesSubtitle:'4 nouveaux cette semaine',newMatchesLabel:'Nouveaux Matchs',conversationsLabel:'Conversations',
+    chatOnline:'● En ligne · 0,6 km',
+    qr1:'☕ Un café ?',qr2:'👋 Bonjour !',qr3:'📍 Je suis près !',qr4:'🍕 Dîner cette semaine ?',
+    chatReplies:['Ça semble génial ! 😊','Oui ! Faisons ça ☕','Quelle coïncidence !','Je connais cet endroit ! 🌟','J\'ai hâte ! 😄'],
+    smTitle:'Abonnement',smSub:'Gérez votre formule NearMe',smStatusTitle:'Statut Actuel',smPlanLabel:'Formule',smTrialLabel:'Essai se termine',smChargeLabel:'Premier débit',smPayLabel:'Paiement',smRenewLabel:'Renouvellement',
+    smIncludedTitle:'Ce qui est Inclus',smChangeTitle:'Changer de Formule',smCancelTitle:'Annuler l\'Abonnement',smCancelText:'Annulez avant le {date} pour éviter d\'être débité.',smCancelBtn:'Annuler l\'Essai',smConfirmTitle:'Êtes-vous sûr(e) ?',smConfirmText:'Vous perdrez toutes les fonctions premium après le {date}.',smKeepBtn:'Garder l\'Essai',smYesCancelBtn:'Oui, Annuler',
+    perk1:'Swipes illimités',perk2:'Carte du quartier',perk3:'Filtres avancés',perk4:'5 super likes/jour',perk5:'Badge vérifié',
+    profileTitle:'Mon Profil',profileAboutTitle:'À Propos de Moi',profileInterestsTitle:'Intérêts',profileSettingsTitle:'Paramètres',
+    settingsLang:'Langue et Pays',settingsNotif:'Notifications',settingsNotifVal:'Activé →',settingsVerify:'Vérification',settingsSignOut:'Se Déconnecter',
+    statMatches:'Matchs',statConvos:'Convos',statVerified:'Vérifié',premiumLabel:'NearMe Premium',premiumTrialLabel:'🎁 Essai Gratuit — 6 jours',profileEdit:'Modifier',
+    discoverLocation:'Montmartre, Paris',
+    currency:'€',prices:{monthly:'13.99',quarterly:'9.29',yearly:'5.59'},
+    trialActive:'🎁 Essai Gratuit Actif',cancelled:'❌ Annulé',statusTrial:'🎁 Essai Gratuit Actif',statusCancelled:'❌ Annulé',
+    cancelledMsg:'Accès jusqu\'au {date}. Vous ne serez pas débité.',restartTrial:'Relancer l\'Essai',
+    changePlanMsg:'Formule changée en {plan}. Effective après l\'essai.',
+  },
+  ja:{dir:'ltr',
+    splashSub:'ご近所マッチングアプリ',splashTagline:'同じ街、同じカフェ、同じ日常を共有する人に会いましょう。',
+    getStarted:'始める — 無料トライアル',signIn:'ログイン',
+    trialBadge:'🎁 7日間無料トライアル',pwTitle:'近くの人を、無料で探してみよう',pwSub:'7日間完全無料。8日目から課金開始。いつでもキャンセル可能。',
+    monthly:'月払い',quarterly:'3ヶ月払い',yearly:'年払い',perMonth:'月あたり',save33:'33%お得',save60:'60%お得',mostPopular:'人気No.1',
+    f1:'スワイプ無制限',f1s:'1日の上限なし',f2:'近所マップ',f2s:'近くにいる人を確認',f3:'詳細フィルター',f3s:'年齢・趣味・距離',f4:'スーパーライク',f4s:'1日5回',f5:'認証済みプロフィール',f5s:'身分証確認済みのみ',
+    trialHow:'📅 トライアルの仕組み',trialHowText:'今日から無料。8日目まで課金なし。終了2日前にメールでお知らせ。いつでもキャンセル可能。',
+    startTrial:'7日間無料トライアルを開始 →',noCharge:'今日の支払いなし · いつでもキャンセル可能',
+    ceTitle:'支払い方法を追加',ceSecure:'Stripe による安全な決済 · SSL 256ビット',ceCardHolder:'カード名義人',ceExpires:'有効期限',
+    ceNameLabel:'カード名義人',ceCardLabel:'カード番号',ceExpLabel:'有効期限',ceCvvLabel:'CVV',ceZipLabel:'郵便番号',
+    ceSummaryTitle:'ご注文内容',ceFreeLabel:'7日間無料トライアル',ceChargesLabel:'課金開始日',cePlanLabel:'プラン',ceDueLabel:'本日のお支払い',ceDueValue:'¥0',
+    ceActivateBtn:'無料トライアルを開始 — 今日は¥0',ceBackBtn:'プランに戻る',
+    ceLegal:'続行することで利用規約に同意します。カードは確認のみで本日は請求されません。7日後に自動的にプランが開始されます。',
+    tsTitle:'登録完了！',tsSub:'無料トライアルが始まりました。7日間、NearMeのすべての機能を無料でお楽しみください。',
+    tl1:'今日 — トライアル開始',tl1s:'全機能利用可能、¥0',tl2:'5日目 — リマインダー送信',tl2s:'終了2日前にメール送信',tl4:'自動更新',tl4s:'7日目前にいつでもキャンセル可能',
+    tsDiscover:'探し始める 💕',tsManage:'サブスクリプション管理 →',
+    tbText:'🎁 無料トライアル中',tbDays:'残り6日 · タップして管理 →',
+    tabDiscover:'発見',tabMatches:'マッチ',tabProfile:'プロフィール',
+    fpTitle:'フィルター ⚙️',fpReset:'リセット',fpAgeLabel:'年齢範囲',fpMin:'最小',fpMax:'最大',fpDistLabel:'距離',fpInterestedLabel:'興味のある相手',fpInterestsLabel:'趣味・興味',fpGoalLabel:'関係の目的',
+    chipWomen:'女性',chipMen:'男性',chipNB:'ノンバイナリー',chipAll:'すべて',chipLT:'💞 真剣交際',chipCasual:'😊 カジュアル',chipFriend:'👫 友達',chipOpen:'🤷 こだわらない',
+    fpSharedName:'共通スポットのみ',fpSharedSub:'よく行く場所が一致する人',fpVerifiedName:'認証済みのみ',fpVerifiedSub:'身分証確認済みユーザー',fpOnlineName:'オンライン中',fpOnlineSub:'アクティブユーザーを優先',fpApplyBtn:'フィルターを適用',
+    mmTitle:'マッチしました！🎉',mmSub:'あなたと{name}がお互いにいいねしました',mmMsgBtn:'メッセージを送る',mmKeepBtn:'スワイプを続ける',
+    matchesTitle:'マッチ 💌',matchesSubtitle:'今週4件の新しいマッチ',newMatchesLabel:'新しいマッチ',conversationsLabel:'会話',
+    chatOnline:'● オンライン · 0.6 km',
+    qr1:'☕ コーヒーでも？',qr2:'👋 こんにちは！',qr3:'📍 近くにいます！',qr4:'🍕 今週、食事どうですか？',
+    chatReplies:['それは素晴らしいですね！😊','はい！ぜひ☕','すごい偶然ですね！','そのお店知ってます！🌟','楽しみです！😄'],
+    smTitle:'サブスクリプション',smSub:'NearMeプランを管理',smStatusTitle:'現在のステータス',smPlanLabel:'プラン',smTrialLabel:'トライアル終了',smChargeLabel:'初回請求日',smPayLabel:'支払い方法',smRenewLabel:'自動更新',
+    smIncludedTitle:'含まれる機能',smChangeTitle:'プランを変更',smCancelTitle:'サブスクリプションをキャンセル',smCancelText:'請求を避けるために{date}前にキャンセルしてください。',smCancelBtn:'無料トライアルをキャンセル',smConfirmTitle:'本当によろしいですか？',smConfirmText:'{date}以降、すべてのプレミアム機能が利用できなくなります。',smKeepBtn:'トライアルを維持',smYesCancelBtn:'はい、キャンセル',
+    perk1:'スワイプ無制限',perk2:'近所マップ',perk3:'詳細フィルター',perk4:'スーパーライク5回/日',perk5:'認証バッジ',
+    profileTitle:'マイプロフィール',profileAboutTitle:'自己紹介',profileInterestsTitle:'趣味・興味',profileSettingsTitle:'設定',
+    settingsLang:'言語と国',settingsNotif:'通知',settingsNotifVal:'オン →',settingsVerify:'認証',settingsSignOut:'ログアウト',
+    statMatches:'マッチ',statConvos:'会話',statVerified:'認証済',premiumLabel:'NearMe プレミアム',premiumTrialLabel:'🎁 無料トライアル — 残り6日',profileEdit:'編集',
+    discoverLocation:'渋谷, 東京',
+    currency:'¥',prices:{monthly:'1,499',quarterly:'999',yearly:'599'},
+    trialActive:'🎁 無料トライアル中',cancelled:'❌ キャンセル済み',statusTrial:'🎁 無料トライアル中',statusCancelled:'❌ キャンセル済み',
+    cancelledMsg:'{date}までアクセス可能です。課金されません。',restartTrial:'トライアルを再開',
+    changePlanMsg:'{plan}プランに変更しました。トライアル後に有効になります。',
+  },
+};
+// Add stubs for other languages (de, pt, ko, zh, ar, hi, it, tl) — defaults to English keys with localized names
+['de','pt','ko','zh','ar','hi','it','tl'].forEach(code=>{
+  const names={de:{name:'Deutsch',flag:'🇩🇪',loc:'Schwabing, München',curr:'€',p:{m:'13.99',q:'9.29',y:'5.59'}},
+    pt:{name:'Português',flag:'🇧🇷',loc:'Pinheiros, São Paulo',curr:'R$',p:{m:'74,90',q:'49,90',y:'29,90'}},
+    ko:{name:'한국어',flag:'🇰🇷',loc:'홍대, 서울',curr:'₩',p:{m:'19,900',q:'12,900',y:'7,900'}},
+    zh:{name:'中文',flag:'🇨🇳',loc:'三里屯, 北京',curr:'¥',p:{m:'98',q:'65',y:'39'}},
+    ar:{name:'العربية',flag:'🇸🇦',loc:'الرياض',curr:'SAR',dir:'rtl',p:{m:'54.99',q:'36.99',y:'21.99'}},
+    hi:{name:'हिंदी',flag:'🇮🇳',loc:'बांद्रा, मुंबई',curr:'₹',p:{m:'1,199',q:'799',y:'479'}},
+    it:{name:'Italiano',flag:'🇮🇹',loc:'Navigli, Milano',curr:'€',p:{m:'13.99',q:'9.29',y:'5.59'}},
+    tl:{name:'Tagalog',flag:'🇵🇭',loc:'Makati, Maynila',curr:'₱',p:{m:'849',q:'549',y:'329'}},
+  };
+  const base={...translations.en};
+  const info=names[code];
+  translations[code]={...base,dir:info.dir||'ltr',discoverLocation:info.loc,currency:info.curr,prices:{monthly:info.p.m,quarterly:info.p.q,yearly:info.p.y}};
+});
+
+// ===================== COUNTRIES =====================
+const countries=[
+  {flag:'🇺🇸',name:'United States',code:'US',lang:'en',currency:'USD'},
+  {flag:'🇬🇧',name:'United Kingdom',code:'GB',lang:'en',currency:'GBP'},
+  {flag:'🇨🇦',name:'Canada',code:'CA',lang:'en',currency:'CAD'},
+  {flag:'🇦🇺',name:'Australia',code:'AU',lang:'en',currency:'AUD'},
+  {flag:'🇲🇽',name:'Mexico',code:'MX',lang:'es',currency:'MXN'},
+  {flag:'🇪🇸',name:'Spain',code:'ES',lang:'es',currency:'EUR'},
+  {flag:'🇦🇷',name:'Argentina',code:'AR',lang:'es',currency:'ARS'},
+  {flag:'🇨🇴',name:'Colombia',code:'CO',lang:'es',currency:'COP'},
+  {flag:'🇫🇷',name:'France',code:'FR',lang:'fr',currency:'EUR'},
+  {flag:'🇧🇪',name:'Belgium',code:'BE',lang:'fr',currency:'EUR'},
+  {flag:'🇨🇭',name:'Switzerland',code:'CH',lang:'de',currency:'CHF'},
+  {flag:'🇩🇪',name:'Germany',code:'DE',lang:'de',currency:'EUR'},
+  {flag:'🇦🇹',name:'Austria',code:'AT',lang:'de',currency:'EUR'},
+  {flag:'🇧🇷',name:'Brazil',code:'BR',lang:'pt',currency:'BRL'},
+  {flag:'🇵🇹',name:'Portugal',code:'PT',lang:'pt',currency:'EUR'},
+  {flag:'🇯🇵',name:'Japan',code:'JP',lang:'ja',currency:'JPY'},
+  {flag:'🇰🇷',name:'South Korea',code:'KR',lang:'ko',currency:'KRW'},
+  {flag:'🇨🇳',name:'China',code:'CN',lang:'zh',currency:'CNY'},
+  {flag:'🇹🇼',name:'Taiwan',code:'TW',lang:'zh',currency:'TWD'},
+  {flag:'🇸🇬',name:'Singapore',code:'SG',lang:'en',currency:'SGD'},
+  {flag:'🇸🇦',name:'Saudi Arabia',code:'SA',lang:'ar',currency:'SAR'},
+  {flag:'🇦🇪',name:'UAE',code:'AE',lang:'ar',currency:'AED'},
+  {flag:'🇪🇬',name:'Egypt',code:'EG',lang:'ar',currency:'EGP'},
+  {flag:'🇮🇳',name:'India',code:'IN',lang:'hi',currency:'INR'},
+  {flag:'🇮🇹',name:'Italy',code:'IT',lang:'it',currency:'EUR'},
+  {flag:'🇵🇭',name:'Philippines',code:'PH',lang:'tl',currency:'PHP'},
+  {flag:'🇳🇱',name:'Netherlands',code:'NL',lang:'en',currency:'EUR'},
+  {flag:'🇸🇪',name:'Sweden',code:'SE',lang:'en',currency:'SEK'},
+  {flag:'🇳🇴',name:'Norway',code:'NO',lang:'en',currency:'NOK'},
+  {flag:'🇩🇰',name:'Denmark',code:'DK',lang:'en',currency:'DKK'},
+  {flag:'🇳🇿',name:'New Zealand',code:'NZ',lang:'en',currency:'NZD'},
+  {flag:'🇿🇦',name:'South Africa',code:'ZA',lang:'en',currency:'ZAR'},
+  {flag:'🇳🇬',name:'Nigeria',code:'NG',lang:'en',currency:'NGN'},
+  {flag:'🇰🇪',name:'Kenya',code:'KE',lang:'en',currency:'KES'},
+  {flag:'🇲🇾',name:'Malaysia',code:'MY',lang:'en',currency:'MYR'},
+  {flag:'🇹🇭',name:'Thailand',code:'TH',lang:'en',currency:'THB'},
+  {flag:'🇮🇩',name:'Indonesia',code:'ID',lang:'en',currency:'IDR'},
+  {flag:'🇵🇱',name:'Poland',code:'PL',lang:'en',currency:'PLN'},
+  {flag:'🇨🇿',name:'Czech Republic',code:'CZ',lang:'en',currency:'CZK'},
+  {flag:'🇬🇷',name:'Greece',code:'GR',lang:'en',currency:'EUR'},
+  {flag:'🇵🇰',name:'Pakistan',code:'PK',lang:'ar',currency:'PKR'},
+  {flag:'🇧🇩',name:'Bangladesh',code:'BD',lang:'en',currency:'BDT'},
+];
+
+// ===================== STATE =====================
+let currentLang='en';
+let currentDir='ltr';
+let selectedCountry=countries[0];
+let selectedLangCode='en';
+let selectedPlan='quarterly';
+let filterOpen=false;
+let currentMatchEmoji='🌺';
+let currentMatchName='Sofia';
+
+// Stripe Identity age-verification state. In production, save this in Supabase after Stripe webhook approval.
+const STRIPE_PUBLISHABLE_KEY='pk_test_REPLACE_WITH_YOUR_STRIPE_PUBLISHABLE_KEY';
+let appVerification={
+  status:'not_started',
+  ageVerified:false,
+  ageOver18:false,
+  residenceCountry:'US',
+  documentCountry:'US',
+  documentType:'driving_license',
+  stripeVerificationSessionId:null,
+  verifiedAt:null
+};
+
+
+const allProfiles=[
+  {name:'Sofia',age:26,emoji:'🌺',hood:'local',dist:0.4,bio:"Always at Catalina Coffee on Sunday mornings. Looking for someone to explore the neighborhood with ☕",tags:['☕ Coffee','🎨 Art','🐕 Dogs'],badge:'🏠 2 shared spots',gender:'Women',goal:'Long-term',verified:true,online:true,shared:true},
+  {name:'Alex',age:29,emoji:'🏄',hood:'local',dist:0.8,bio:'Engineer who loves the farmers market and hidden local gems 🌿',tags:['🏄 Outdoors','💻 Tech','🌿 Plants'],badge:'🏠 1 shared spot',gender:'Men',goal:'Casual',verified:true,online:true,shared:false},
+  {name:'Jamie',age:27,emoji:'🌿',hood:'nearby',dist:1.1,bio:"Plant lover, yoga instructor, food explorer. Let's discover the neighborhood together.",tags:['🧘 Yoga','🌮 Foodie','🎨 Art'],badge:'⭐ New to area',gender:'Non-binary',goal:'Friendship',verified:true,online:false,shared:false},
+  {name:'Riley',age:31,emoji:'🎸',hood:'local',dist:0.9,bio:'Musician and coffee snob. Live music venue regular 🎶',tags:['🎶 Music','☕ Coffee','🎸 Guitar'],badge:'🏠 3 shared spots',gender:'Women',goal:'Long-term',verified:false,online:false,shared:true},
+  {name:'Morgan',age:24,emoji:'📸',hood:'nearby',dist:1.9,bio:'Photographer documenting street art. Always looking for new spots.',tags:['📸 Photography','🎨 Art','🚴 Cycling'],badge:'🏠 1 shared spot',gender:'Non-binary',goal:'Casual',verified:true,online:true,shared:false},
+  {name:'Casey',age:33,emoji:'🌮',hood:'local',dist:0.6,bio:'Food enthusiast and weekend hiker. Big fan of local culture.',tags:['🌮 Foodie','🥾 Hiking','🐕 Dogs'],badge:'🏠 2 shared spots',gender:'Men',goal:'Long-term',verified:true,online:false,shared:true},
+];
+let filtered=[...allProfiles];
+let currentIdx=0;
+
+
+// ===================== STRIPE IDENTITY AGE VERIFICATION =====================
+function populateVerificationCountries(){
+  ['residenceCountry','documentCountry'].forEach(id=>{
+    const select=sel(id); if(!select)return;
+    select.textContent='';
+    countries.forEach(c=>{
+      const opt=document.createElement('option');
+      opt.value=c.code; opt.textContent=`${c.flag} ${c.name} (${c.code})`;
+      select.appendChild(opt);
+    });
+  });
+  setVal('residenceCountry',selectedCountry?.code||'US');
+  setVal('documentCountry',selectedCountry?.code||'US');
+  syncVerificationCountry();
+}
+function syncVerificationCountry(){
+  appVerification.residenceCountry=sel('residenceCountry')?.value||selectedCountry?.code||'US';
+  appVerification.documentCountry=sel('documentCountry')?.value||selectedCountry?.code||'US';
+  appVerification.documentType=sel('documentType')?.value||'driving_license';
+}
+function updateVerificationUI(){
+  const box=sel('verifyStatusBox'); if(!box)return;
+  box.classList.remove('ok','fail');
+  if(appVerification.status==='approved'){
+    box.classList.add('ok');
+    setText('verifyStatusIcon','✅');
+    setText('verifyStatusTitle','Age verified — access unlocked');
+    setText('verifyStatusSub',`Verified 18+ using ${appVerification.documentCountry} document. You can continue to the free trial.`);
+    setText('verifyStartBtn','Continue to Free Trial →');
+    sel('verifyStartBtn').onclick=()=>goTo('paywall');
+    setText('settingsVerifyStatus','✅ Verified');
+    const s=sel('settingsVerifyStatus'); if(s)s.style.color='var(--mint)';
+    setText('statVerified','Verified');
+  }else if(appVerification.status==='failed'){
+    box.classList.add('fail');
+    setText('verifyStatusIcon','❌');
+    setText('verifyStatusTitle','Verification failed');
+    setText('verifyStatusSub','Try another supported government ID or contact support. NearMe remains locked until 18+ is verified.');
+    setText('verifyStartBtn','Try Stripe Identity Again →');
+    sel('verifyStartBtn').onclick=startStripeIdentityVerification;
+    setText('settingsVerifyStatus','Required →');
+  }else if(appVerification.status==='pending'){
+    setText('verifyStatusIcon','🔄');
+    setText('verifyStatusTitle','Verification pending');
+    setText('verifyStatusSub','Waiting for Stripe Identity result. Your backend should update this after receiving the Stripe webhook.');
+    setText('verifyStartBtn','Check Again / Restart Verification →');
+    sel('verifyStartBtn').onclick=startStripeIdentityVerification;
+  }else{
+    setText('verifyStatusIcon','⏳');
+    setText('verifyStatusTitle','Age verification required');
+    setText('verifyStatusSub','Choose your residence country and document country to continue.');
+    setText('verifyStartBtn','Start Stripe Identity Verification →');
+    sel('verifyStartBtn').onclick=startStripeIdentityVerification;
+  }
+}
+function requireAgeVerification(nextScreen){
+  if(appVerification.ageVerified===true && appVerification.ageOver18===true && appVerification.status==='approved'){
+    goTo(nextScreen); return true;
+  }
+  updateVerificationUI(); goTo('ageverify'); return false;
+}
+async function startStripeIdentityVerification(){
+  syncVerificationCountry();
+  appVerification.status='pending';
+  updateVerificationUI();
+  try{
+    // Your backend must create the Stripe Identity VerificationSession with your secret key.
+    // Never put your Stripe secret key in this HTML file.
+    const response=await fetch('/api/identity/start-verification',{
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({
+        residence_country:appVerification.residenceCountry,
+        document_country:appVerification.documentCountry,
+        document_type:appVerification.documentType,
+        purpose:'nearme_18_plus_age_gate'
+      })
+    });
+    if(!response.ok)throw new Error('Backend endpoint not available yet');
+    const data=await response.json();
+    appVerification.stripeVerificationSessionId=data.id||data.verification_session_id||null;
+    if(data.url){ window.location.href=data.url; return; }
+    if(data.client_secret && window.Stripe && STRIPE_PUBLISHABLE_KEY.includes('pk_')){
+      const stripe=window.Stripe(STRIPE_PUBLISHABLE_KEY);
+      const result=await stripe.verifyIdentity(data.client_secret);
+      if(result.error)throw new Error(result.error.message||'Stripe verification failed');
+      return;
+    }
+    throw new Error('Missing Stripe Identity url or client_secret');
+  }catch(err){
+    console.warn('Stripe Identity demo mode:',err.message);
+    setText('verifyStatusSub','Backend is not connected yet. Use Demo: Approve for UI testing, then connect /api/identity/start-verification and Stripe webhooks before production.');
+  }
+}
+function simulateVerification(status){
+  if(status==='approved'){
+    appVerification={...appVerification,status:'approved',ageVerified:true,ageOver18:true,verifiedAt:new Date().toISOString(),stripeVerificationSessionId:'vs_demo_123'};
+  }else{
+    appVerification={...appVerification,status:'failed',ageVerified:false,ageOver18:false,verifiedAt:null};
+  }
+  updateVerificationUI();
+}
+function handleVerificationReturn(){
+  const params=new URLSearchParams(window.location.search);
+  const status=params.get('verification_status')||params.get('identity_status');
+  if(status==='approved'||status==='verified')simulateVerification('approved');
+  if(status==='failed'||status==='requires_input')simulateVerification('failed');
+}
+
+// ===================== COUNTRY LIST =====================
+function renderCountries(query=''){
+  const list=document.getElementById('countryList');
+  if(!list)return;
+  const safeQuery=String(query||'').toLowerCase().slice(0,60);
+  const items=countries.filter(c=>c.name.toLowerCase().includes(safeQuery)||c.code.toLowerCase().includes(safeQuery));
+  list.textContent='';
+  items.forEach(c=>{
+    const item=document.createElement('button');
+    item.type='button';
+    item.className='country-item'+(selectedCountry.code===c.code?' selected':'');
+    item.setAttribute('aria-label','Select '+c.name);
+    item.addEventListener('click',()=>selectCountry(c.code));
+    [['country-flag',c.flag],['country-name',c.name],['country-currency',c.currency],['country-check','✓']].forEach(([cls,text])=>{
+      const div=document.createElement('div');
+      div.className=cls;
+      div.textContent=text;
+      item.appendChild(div);
+    });
+    list.appendChild(item);
+  });
+}
+function filterCountries(q){renderCountries(q);}
+function selectCountry(code){
+  selectedCountry=countries.find(c=>c.code===code)||countries[0];
+  setVal('residenceCountry',selectedCountry.code);
+  setVal('documentCountry',selectedCountry.code);
+  syncVerificationCountry();
+  renderCountries(sel('countrySearch')?.value||'');
+  setText('langContinueBtn',`Continue with ${selectedCountry.flag} ${selectedCountry.name} →`);
+}
+function selectLang(code,dir){
+  selectedLangCode=code;currentDir=dir;
+  sel('langGrid')?.querySelectorAll('.lang-card').forEach(c=>c.classList.remove('selected'));
+  document.querySelector(`[data-lang="${code}"]`)?.classList.add('selected');
+}
+
+function confirmLang(){
+  currentLang=selectedLangCode;
+  applyTranslations();
+  updatePrices();
+  const phone=sel('appPhone');
+  if(phone)phone.dir=currentDir;
+  document.documentElement.lang=currentLang;
+  document.documentElement.dir=currentDir;
+  updateSplashLocale();
+  populateVerificationCountries();
+  goTo('splash');
+}
+
+// ===================== SAFE DOM HELPER =====================
+function sel(id){return document.getElementById(id);}
+function setText(id,val){const el=sel(id);if(el&&val!==undefined&&val!==null)el.textContent=String(val);}
+function setVal(id,val){const el=sel(id);if(el)el.value=val;}
+function setProp(id,prop,val){const el=sel(id);if(el&&val!==undefined)el[prop]=val;}
+function renderCardTags(tags=[]){
+  const el=sel('cardTags');
+  if(!el)return;
+  el.textContent='';
+  tags.slice(0,8).forEach(tag=>{
+    const span=document.createElement('span');
+    span.className='card-tag';
+    span.textContent=String(tag).slice(0,40);
+    el.appendChild(span);
+  });
+}
+
+// ===================== TRANSLATIONS APPLY =====================
+function t(key){return translations[currentLang]?.[key]||translations.en[key]||key;}
+function applyTranslations(){
+  const tr=translations[currentLang]||translations.en;
+  // Only set string values where the element actually exists
+  Object.keys(tr).forEach(key=>{
+    if(typeof tr[key]==='string'){
+      const el=sel(key);
+      if(el)el.textContent=tr[key];
+    }
+  });
+  // Chat placeholder
+  const placeholders={ja:'メッセージを入力...',ar:'اكتب رسالة...',zh:'输入消息...',ko:'메시지 입력...'};
+  setProp('chatInputField','placeholder',placeholders[currentLang]||'Type a message...');
+}
+
+function updatePrices(){
+  const tr=translations[currentLang]||translations.en;
+  const cur=tr.currency||'$';
+  const p=tr.prices||{monthly:'14.99',quarterly:'9.99',yearly:'5.99'};
+  setText('priceMonthly',cur+p.monthly);
+  setText('priceQuarterly',cur+p.quarterly);
+  setText('priceYearly',cur+p.yearly);
+  setText('smMonthlyPrice',cur+p.monthly);
+  setText('smQuarterlyPrice',cur+p.quarterly);
+  setText('smYearlyPrice',cur+p.yearly);
+  setText('ceDueValue',cur+'0.00');
+  updatePlanLabel();
+}
+
+function updateSplashLocale(){
+  const tr=translations[currentLang]||translations.en;
+  setText('splashFlag',selectedCountry.flag);
+  setText('splashLangName',(tr.splashSub||'').split(' ')[0]+' · '+selectedCountry.name);
+  setText('discoverLocation',tr.discoverLocation||selectedCountry.name);
+  setText('profileLocation','📍 '+(tr.discoverLocation||selectedCountry.name));
+  setText('settingsLangVal',selectedCountry.flag+' '+((tr.splashSub||'').split(' ')[0]||'English'));
+  setText('profileLangBtn',currentLang.toUpperCase());
+}
+
+// ===================== PLANS =====================
+function selectPlan(plan){
+  selectedPlan=plan;
+  document.querySelectorAll('.plan-card').forEach(c=>c.classList.remove('selected'));
+  const el=sel('plan'+plan.charAt(0).toUpperCase()+plan.slice(1));
+  if(el)el.classList.add('selected');
+  updatePlanLabel();
+}
+function updatePlanLabel(){
+  const tr=translations[currentLang]||translations.en;
+  const cur=tr.currency||'$';const p=tr.prices||{monthly:'14.99',quarterly:'9.99',yearly:'5.99'};
+  const labels={monthly:`${tr.monthly||'Monthly'} · ${cur}${p.monthly}/mo`,quarterly:`${tr.quarterly||'Quarterly'} · ${cur}${p.quarterly}/mo`,yearly:`${tr.yearly||'Yearly'} · ${cur}${p.yearly}/mo`};
+  setText('planLabel',labels[selectedPlan]);
+  setText('subPlanName',labels[selectedPlan]);
+  setText('successPlanLabel',labels[selectedPlan]);
+}
+
+// ===================== CARD FORM =====================
+function updateCardName(v){setText('cardVisualName',v.toUpperCase()||'FULL NAME');}
+function formatCardNum(el){
+  let v=el.value.replace(/\D/g,'').substring(0,16);
+  el.value=v.replace(/(.{4})/g,'$1 ').trim();
+  setText('cardVisualNum',v.padEnd(16,'•').replace(/(.{4})/g,'$1 ').trim());
+}
+function formatExpiry(el){
+  let v=el.value.replace(/\D/g,'');
+  if(v.length>=2)v=v.substring(0,2)+'/'+v.substring(2,4);
+  el.value=v;setText('cardVisualExp',v||'MM/YY');
+}
+
+// ===================== DATES =====================
+function getChargeDate(){const d=new Date('2026-04-11');d.setDate(d.getDate()+7);return d.toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'});}
+function getTrialEndDate(){const d=new Date('2026-04-11');d.setDate(d.getDate()+6);return d.toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'});}
+function getRenewDate(billing){const d=new Date('2026-04-18');if(billing==='monthly')d.setMonth(d.getMonth()+1);else if(billing==='quarterly')d.setMonth(d.getMonth()+3);else d.setFullYear(d.getFullYear()+1);return d.toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'});}
+
+// ===================== TRIAL =====================
+function startTrial(){
+  if(!requireAgeVerification('paywall'))return;
+  // Demo guard: do not send, store, or log payment card data from this static page. Use Stripe Checkout/Elements for production.
+  const tr=translations[currentLang]||translations.en;
+  setText('successChargeDate',getChargeDate()+' — '+(tr.smChargeLabel||'First charge'));
+  updatePlanLabel();
+  setText('subTrialEnd',getTrialEndDate());
+  setText('subFirstCharge',getChargeDate());
+  setText('subRenews',getRenewDate(selectedPlan));
+  setText('cancelDeadline',getTrialEndDate());
+  setText('cancelConfirmDate',getTrialEndDate());
+  setText('chargeDate',getChargeDate());
+  goTo('trialsuccess');
+}
+
+// ===================== SUB MGMT =====================
+function showCancelConfirm(){
+  const cc=sel('cancelConfirm');const cs=sel('cancelSection');
+  if(cc)cc.style.display='block';if(cs)cs.style.display='none';
+}
+function hideCancelConfirm(){
+  const cc=sel('cancelConfirm');const cs=sel('cancelSection');
+  if(cc)cc.style.display='none';if(cs)cs.style.display='block';
+}
+function confirmCancel(){
+  const tr=translations[currentLang]||translations.en;
+  const pill=sel('subStatusPill');
+  if(pill){pill.className='status-pill cancelled';pill.textContent=tr.statusCancelled||'❌ Cancelled';}
+  const cc=sel('cancelConfirm');if(cc)cc.style.display='none';
+  const msg=(tr.cancelledMsg||'Access until {date}.').replace('{date}',getTrialEndDate());
+  setHTML('cancelSection',`<h3>${tr.smCancelTitle||'Cancel Subscription'}</h3><p style="font-size:12px;color:var(--muted);line-height:1.6;margin-top:8px;">${msg}</p><button class="btn" style="margin-top:12px;" onclick="goTo('paywall')">${tr.restartTrial||'Restart Trial'}</button>`);
+  const banner=sel('trialBanner');
+  if(banner){banner.style.background='#FCEBEB';banner.style.borderColor='#F09595';const bt=sel('tbText');const bd=sel('tbDays');if(bt)bt.textContent='⚠️ '+(tr.smCancelTitle||'Cancelled');if(bd)bd.textContent='Access until '+getTrialEndDate();}
+}
+function changePlan(plan){
+  const tr=translations[currentLang]||translations.en;
+  const p=tr.prices;const cur=tr.currency;
+  const names={monthly:tr.monthly||'Monthly',quarterly:tr.quarterly||'Quarterly',yearly:tr.yearly||'Yearly'};
+  const label=names[plan]+' '+cur+p[plan]+'/mo';
+  alert((tr.changePlanMsg||'Plan changed to {plan}.').replace('{plan}',label));
+}
+
+// ===================== FILTERS =====================
+function toggleFilter(){filterOpen=!filterOpen;document.getElementById('filterPanel').classList.toggle('open',filterOpen);}
+function syncAge(){
+  const mn=parseInt(sel('ageMin')?.value||18);
+  const mx=parseInt(sel('ageMax')?.value||40);
+  if(mn>mx)setVal('ageMin',mx);
+  setText('ageMinVal',sel('ageMin')?.value||'18');
+  setText('ageMaxVal',sel('ageMax')?.value||'40');
+}
+function syncRadius(){
+  const v=parseFloat(sel('radiusSlider')?.value||1.2).toFixed(1);
+  setText('radiusVal',v+' mi');
+  setText('radiusLabel',v+' mi');
+}
+function toggleChip(el,group){
+  if(group==='gender'||group==='goal'){el.closest('.chip-grid').querySelectorAll('.chip').forEach(c=>c.classList.remove('selected'));el.classList.add('selected');}
+  else el.classList.toggle('selected');
+}
+function applyFilters(){
+  const f={
+    ageMin:parseInt(sel('ageMin')?.value||18),ageMax:parseInt(sel('ageMax')?.value||40),
+    radius:parseFloat(sel('radiusSlider')?.value||1.2),
+    gender:[...(sel('genderChips')?.querySelectorAll('.chip.selected')||[])].map(c=>c.textContent.trim()),
+    interests:[...(sel('interestChips')?.querySelectorAll('.chip.selected')||[])].map(c=>c.textContent.trim().replace(/^.\s/,'')),
+    goal:[...(sel('goalChips')?.querySelectorAll('.chip.selected')||[])].map(c=>c.textContent.trim().replace(/^.\s*/,'')),
+    sharedOnly:sel('sharedToggle')?.checked||false,
+    verifiedOnly:sel('verifiedToggle')?.checked||false,
+    onlineOnly:sel('onlineToggle')?.checked||false,
+  };
+  filtered=allProfiles.filter(p=>{
+    if(p.age<f.ageMin||p.age>f.ageMax)return false;
+    if(p.dist>f.radius)return false;
+    if(f.sharedOnly&&!p.shared)return false;
+    if(f.verifiedOnly&&!p.verified)return false;
+    if(f.onlineOnly&&!p.online)return false;
+    return true;
+  });
+  currentIdx=0;showCard();
+}
+function resetFilters(){
+  setVal('ageMin',18);setVal('ageMax',40);syncAge();
+  setVal('radiusSlider',1.2);syncRadius();
+  sel('interestChips')?.querySelectorAll('.chip').forEach(c=>c.classList.remove('selected'));
+  filtered=[...allProfiles];currentIdx=0;showCard();
+  if(filterOpen)toggleFilter();
+}
+
+// ===================== CARD SWIPING =====================
+function showCard(){
+  const front=sel('frontCard');
+  if(!front)return;
+  if(!filtered.length||currentIdx>=filtered.length){front.style.opacity='0.3';return;}
+  front.style.opacity='1';front.style.display='block';
+  const p=filtered[currentIdx];
+  setText('cardEmoji',p.emoji);
+  setText('cardName',p.name+', '+p.age);
+  setText('cardHood',p.hood);
+  setText('cardBio',p.bio);
+  setText('matchBadge',p.badge);
+  renderCardTags(p.tags);
+  front.style.transition='none';front.style.transform='';front.style.opacity='1';
+}
+function swipeAction(type){
+  const p=filtered[currentIdx%filtered.length];if(!p)return;
+  const card=sel('frontCard');if(!card)return;
+  const dir=type==='nope'?-1:1;
+  card.style.transition='transform .4s,opacity .4s';
+  card.style.transform=`translateX(${dir*120}%) rotate(${dir*18}deg)`;
+  card.style.opacity='0';
+  setTimeout(()=>{
+    if(type!=='nope'&&Math.random()>0.45){
+      currentMatchEmoji=p.emoji;currentMatchName=p.name;
+      setText('matchName',currentMatchName);
+      setText('matchEmoji',currentMatchEmoji);
+      sel('matchModal')?.classList.add('show');
+    }
+    currentIdx++;showCard();
+  },420);
+}
+function closeModal(){sel('matchModal')?.classList.remove('show');}
+function openMatchChat(){closeModal();openChat(currentMatchName,currentMatchEmoji,'Hey! We matched 😊');}
+
+// ===================== CHAT =====================
+function openChat(name,emoji,firstMsg){
+  setText('chatName',name+', 26');
+  setText('chatAvatar',emoji);
+  const msgs=sel('chatMsgs');
+  if(!msgs)return;
+  msgs.textContent='';
+  const time=document.createElement('div');time.className='msg-time';time.textContent='Today';msgs.appendChild(time);
+  if(firstMsg){const m=document.createElement('div');m.className='msg received';m.textContent=firstMsg;msgs.appendChild(m);}
+  goTo('chat');msgs.scrollTop=msgs.scrollHeight;
+}
+function sendMsg(){
+  const input=sel('chatInputField');
+  if(!input)return;
+  const val=input.value.trim();if(!val)return;
+  const msgs=sel('chatMsgs');if(!msgs)return;
+  const m=document.createElement('div');m.className='msg sent';m.textContent=val;msgs.appendChild(m);
+  input.value='';msgs.scrollTop=msgs.scrollHeight;
+  setTimeout(()=>{
+    const replies=translations[currentLang]?.chatReplies||translations.en.chatReplies;
+    const r=document.createElement('div');r.className='msg received';r.textContent=replies[Math.floor(Math.random()*replies.length)];msgs.appendChild(r);
+    msgs.scrollTop=msgs.scrollHeight;
+  },1200);
+}
+function quickReply(text){const i=sel('chatInputField');if(i){i.value=text;sendMsg();}}
+
+// ===================== NAV =====================
+function goTo(id){
+  const locked=['paywall','cardentry','trialsuccess','discover','matches','chat','submanage'];
+  if(locked.includes(id) && !(appVerification.ageVerified===true && appVerification.ageOver18===true && appVerification.status==='approved')){id='ageverify';}
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  const target=document.getElementById(id); if(target)target.classList.add('active');
+  if(id==='ageverify')updateVerificationUI();
+}
+function setTab(id){
+  goTo(id);
+  document.querySelectorAll('.tab-bar').forEach(bar=>{bar.querySelectorAll('.tab-item').forEach(t=>t.classList.remove('active'));});
+  const scr=document.getElementById(id);
+  if(scr)scr.querySelectorAll('.tab-item').forEach(t=>{if(t.getAttribute('onclick')?.includes("'"+id+"'"))t.classList.add('active');});
+}
+
+// ===================== INIT =====================
+renderCountries();
+populateVerificationCountries();
+handleVerificationReturn();
+updateVerificationUI();
+setText('chargeDate',getChargeDate());
+setText('langContinueBtn','Continue with 🇺🇸 United States →');
+showCard();
+</script>
+</body>
+</html>
